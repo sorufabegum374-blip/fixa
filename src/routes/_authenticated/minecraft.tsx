@@ -1,0 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { MinecraftPage } from '@/components/pages/minecraft-page';
+import { minecraftLibraryOptions } from '@/lib/minecraft/query';
+export const Route=createFileRoute('/_authenticated/minecraft')({loader:({context})=>context.queryClient.ensureQueryData(minecraftLibraryOptions),head:()=>({meta:[{title:'Minecraft Bedrock Knowledge — Nova AI'},{name:'description',content:'Version-aware Minecraft Bedrock knowledge and research with attributed official and community sources.'},{property:'og:title',content:'Minecraft Bedrock Knowledge — Nova AI'},{property:'og:description',content:'Search Bedrock knowledge and verify Script API compatibility with cited sources.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:MinecraftPage});

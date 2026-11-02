@@ -1,0 +1,116 @@
+// Central AI model registry. Shared by browser (selector) and server (routing).
+// Holds no secrets: each provider names the server-side secret it needs.
+
+export type ProviderId = "gemini" | "groq" | "cerebras" | "openrouter" | "lovable";
+
+export interface ProviderInfo {
+  id: ProviderId;
+  label: string;
+  /** Server-side secret name; never sent to the browser. */
+  secret: string;
+  baseURL: string;
+  /** True when the provider's tier needs no payment method. */
+  free: boolean;
+  limits: string;
+  signupUrl: string;
+}
+
+export interface ModelInfo {
+  id: string; // registry id, unique across providers
+  provider: ProviderId;
+  model: string; // provider model id
+  label: string;
+  strengths: ("chat" | "coding" | "reasoning" | "vision" | "fast")[];
+  vision: boolean;
+  tools: boolean;
+}
+
+export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
+  gemini: {
+    id: "gemini",
+    label: "Google Gemini (free tier)",
+    secret: "GEMINI_API_KEY",
+    baseURL: "https://generativelanguage.googleapis.com/v1beta/openai",
+    free: true,
+    limits: "Free tier: per-model requests-per-minute and requests-per-day caps set by Google (see AI Studio → Rate limits). Free-tier prompts may be used by Google to improve its products.",
+    signupUrl: "https://aistudio.google.com/apikey",
+  },
+  groq: {
+    id: "groq",
+    label: "Groq (free plan)",
+    secret: "GROQ_API_KEY",
+    baseURL: "https://api.groq.com/openai/v1",
+    free: true,
+    limits: "Free plan: about 30 requests/minute and 1,000 requests/day per model, plus token-per-minute and token-per-day caps.",
+    signupUrl: "https://console.groq.com/keys",
+  },
+  cerebras: {
+    id: "cerebras",
+    label: "Cerebras (free trial)",
+    secret: "CEREBRAS_API_KEY",
+    baseURL: "https://api.cerebras.ai/v1",
+    free: true,
+    limits: "Free trial tier: per-model request and token caps per minute/hour/day, 64k context on free. No payment method needed for the free trial (adding one is only for an optional promo credit).",
+    signupUrl: "https://cloud.cerebras.ai",
+  },
+  openrouter: {
+    id: "openrouter",
+    label: "OpenRouter (:free models)",
+    secret: "OPENROUTER_API_KEY",
+    baseURL: "https://openrouter.ai/api/v1",
+    free: true,
+    limits: "Free models: 20 requests/minute and 50 requests/day (1,000/day once $10 of credits were ever bought). Free models can be removed by OpenRouter at any time.",
+    signupUrl: "https://openrouter.ai/keys",
+  },
+  lovable: {
+    id: "lovable",
+    label: "Built-in (Lovable AI)",
+    secret: "LOVABLE_API_KEY",
+    baseURL: "https://ai.gateway.lovable.dev/v1",
+    free: false,
+    limits: "Uses the workspace's small monthly AI allowance; after that it needs paid credits. Never used automatically — only when you pick it.",
+    signupUrl: "",
+  },
+};
+
+export const MODELS: ModelInfo[] = [
+  { id: "gemini:flash", provider: "gemini", model: "gemini-3.8-flash", label: "Gemini 3.8 Flash", strengths: ["chat", "coding", "reasoning", "vision"], vision: true, tools: true },
+  { id: "gemini:flash-lite", provider: "gemini", model: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite", strengths: ["chat", "fast", "vision"], vision: true, tools: true },
+  { id: "groq:gpt-oss-120b", provider: "groq", model: "openai/gpt-oss-120b", label: "GPT-OSS 120B (Groq)", strengths: ["reasoning", "coding"], vision: false, tools: true },
+  { id: "groq:qwen", provider: "groq", model: "qwen/qwen3.8-27b", label: "Qwen 3.8 27B (Groq)", strengths: ["coding", "fast"], vision: false, tools: true },
+  { id: "groq:llama-70b", provider: "groq", model: "openai/gpt-oss-20b", label: "GPT-OSS 20B (Groq)", strengths: ["chat", "reasoning", "fast"], vision: false, tools: true },
+  { id: "cerebras:gpt-oss-120b", provider: "cerebras", model: "gpt-oss-120b", label: "GPT-OSS 120B (Cerebras)", strengths: ["reasoning", "coding", "fast"], vision: false, tools: true },
+  { id: "cerebras:qwen", provider: "cerebras", model: "qwen-3.8-27b", label: "Qwen 3.8 27B (Cerebras)", strengths: ["coding", "fast"], vision: false, tools: true },
+  { id: "openrouter:gemma", provider: "openrouter", model: "google/gemma-4-31b-it:free", label: "Gemma 4 31B (OpenRouter free)", strengths: ["chat", "vision"], vision: true, tools: true },
+  { id: "openrouter:nemotron", provider: "openrouter", model: "nvidia/nemotron-3-ultra-550b-a55b:free", label: "Nemotron 3 Ultra (OpenRouter free)", strengths: ["reasoning"], vision: false, tools: true },
+  { id: "openrouter:north-code", provider: "openrouter", model: "cohere/north-mini-code:free", label: "North Mini Code (OpenRouter free)", strengths: ["coding"], vision: false, tools: true },
+  { id: "lovable:gemini-flash", provider: "lovable", model: "google/gemini-3-flash-preview", label: "Built-in Gemini Flash (uses allowance)", strengths: ["chat", "coding", "vision"], vision: true, tools: true },
+];
+
+export const AUTO_MODEL = "auto";
+
+export function findModel(id: string | undefined): ModelInfo | undefined {
+  return MODELS.find((m) => m.id === id);
+}
+
+/**
+ * Ordered list of models to try. The chosen model goes first; fallback only uses
+ * free providers with a configured key, never the paid built-in provider unless
+ * the user explicitly picked it. Vision requests only use vision models.
+ */
+export function fallbackChain(
+  selected: string | undefined,
+  configured: ReadonlySet<ProviderId>,
+  needsVision = false,
+  coolingDown: ReadonlySet<string> = new Set(),
+): ModelInfo[] {
+  const usable = (m: ModelInfo) => configured.has(m.provider) && (!needsVision || m.vision);
+  const chosen = findModel(selected);
+  const chain: ModelInfo[] = [];
+  if (chosen && usable(chosen)) chain.push(chosen);
+  for (const m of MODELS) {
+    if (m === chosen || !PROVIDERS[m.provider].free || !usable(m) || coolingDown.has(m.id)) continue;
+    chain.push(m);
+  }
+  return chain;
+}
