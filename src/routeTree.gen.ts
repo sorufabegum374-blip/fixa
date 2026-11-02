@@ -10,33 +10,299 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as AuthenticatedBedrockToolsRouteImport } from './routes/_authenticated/bedrock-tools'
+import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
+import { Route as AuthenticatedImageGeneratorRouteImport } from './routes/_authenticated/image-generator'
+import { Route as AuthenticatedMinecraftRouteImport } from './routes/_authenticated/minecraft'
+import { Route as AuthenticatedPackCreatorRouteImport } from './routes/_authenticated/pack-creator'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedToolsRouteImport } from './routes/_authenticated/tools'
+import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated/voice'
+import { Route as ApiBedrockToolRouteImport } from './routes/api/bedrock-tool'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiFreeToolsRouteImport } from './routes/api/free-tools'
+import { Route as ApiImageRouteImport } from './routes/api/image'
+import { Route as ApiMemoriesRouteImport } from './routes/api/memories'
+import { Route as ApiModelsRouteImport } from './routes/api/models'
+import { Route as ApiPackRouteImport } from './routes/api/pack'
+import { Route as ApiMemoriesIdRouteImport } from './routes/api/memories.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedBedrockToolsRoute =
+  AuthenticatedBedrockToolsRouteImport.update({
+    id: '/bedrock-tools',
+    path: '/bedrock-tools',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedImageGeneratorRoute =
+  AuthenticatedImageGeneratorRouteImport.update({
+    id: '/image-generator',
+    path: '/image-generator',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMinecraftRoute = AuthenticatedMinecraftRouteImport.update({
+  id: '/minecraft',
+  path: '/minecraft',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPackCreatorRoute =
+  AuthenticatedPackCreatorRouteImport.update({
+    id: '/pack-creator',
+    path: '/pack-creator',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedToolsRoute = AuthenticatedToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVoiceRoute = AuthenticatedVoiceRouteImport.update({
+  id: '/voice',
+  path: '/voice',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiBedrockToolRoute = ApiBedrockToolRouteImport.update({
+  id: '/api/bedrock-tool',
+  path: '/api/bedrock-tool',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFreeToolsRoute = ApiFreeToolsRouteImport.update({
+  id: '/api/free-tools',
+  path: '/api/free-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiImageRoute = ApiImageRouteImport.update({
+  id: '/api/image',
+  path: '/api/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMemoriesRoute = ApiMemoriesRouteImport.update({
+  id: '/api/memories',
+  path: '/api/memories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiModelsRoute = ApiModelsRouteImport.update({
+  id: '/api/models',
+  path: '/api/models',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPackRoute = ApiPackRouteImport.update({
+  id: '/api/pack',
+  path: '/api/pack',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMemoriesIdRoute = ApiMemoriesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiMemoriesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/signup': typeof SignupRoute
+  '/bedrock-tools': typeof AuthenticatedBedrockToolsRoute
+  '/chat': typeof AuthenticatedChatRoute
+  '/image-generator': typeof AuthenticatedImageGeneratorRoute
+  '/minecraft': typeof AuthenticatedMinecraftRoute
+  '/pack-creator': typeof AuthenticatedPackCreatorRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/tools': typeof AuthenticatedToolsRoute
+  '/voice': typeof AuthenticatedVoiceRoute
+  '/api/bedrock-tool': typeof ApiBedrockToolRoute
+  '/api/chat': typeof ApiChatRoute
+  '/api/free-tools': typeof ApiFreeToolsRoute
+  '/api/image': typeof ApiImageRoute
+  '/api/memories': typeof ApiMemoriesRouteWithChildren
+  '/api/models': typeof ApiModelsRoute
+  '/api/pack': typeof ApiPackRoute
+  '/api/memories/$id': typeof ApiMemoriesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/signup': typeof SignupRoute
+  '/bedrock-tools': typeof AuthenticatedBedrockToolsRoute
+  '/chat': typeof AuthenticatedChatRoute
+  '/image-generator': typeof AuthenticatedImageGeneratorRoute
+  '/minecraft': typeof AuthenticatedMinecraftRoute
+  '/pack-creator': typeof AuthenticatedPackCreatorRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/tools': typeof AuthenticatedToolsRoute
+  '/voice': typeof AuthenticatedVoiceRoute
+  '/api/bedrock-tool': typeof ApiBedrockToolRoute
+  '/api/chat': typeof ApiChatRoute
+  '/api/free-tools': typeof ApiFreeToolsRoute
+  '/api/image': typeof ApiImageRoute
+  '/api/memories': typeof ApiMemoriesRouteWithChildren
+  '/api/models': typeof ApiModelsRoute
+  '/api/pack': typeof ApiPackRoute
+  '/api/memories/$id': typeof ApiMemoriesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/signup': typeof SignupRoute
+  '/_authenticated/bedrock-tools': typeof AuthenticatedBedrockToolsRoute
+  '/_authenticated/chat': typeof AuthenticatedChatRoute
+  '/_authenticated/image-generator': typeof AuthenticatedImageGeneratorRoute
+  '/_authenticated/minecraft': typeof AuthenticatedMinecraftRoute
+  '/_authenticated/pack-creator': typeof AuthenticatedPackCreatorRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/tools': typeof AuthenticatedToolsRoute
+  '/_authenticated/voice': typeof AuthenticatedVoiceRoute
+  '/api/bedrock-tool': typeof ApiBedrockToolRoute
+  '/api/chat': typeof ApiChatRoute
+  '/api/free-tools': typeof ApiFreeToolsRoute
+  '/api/image': typeof ApiImageRoute
+  '/api/memories': typeof ApiMemoriesRouteWithChildren
+  '/api/models': typeof ApiModelsRoute
+  '/api/pack': typeof ApiPackRoute
+  '/api/memories/$id': typeof ApiMemoriesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/signup'
+    | '/bedrock-tools'
+    | '/chat'
+    | '/image-generator'
+    | '/minecraft'
+    | '/pack-creator'
+    | '/settings'
+    | '/tools'
+    | '/voice'
+    | '/api/bedrock-tool'
+    | '/api/chat'
+    | '/api/free-tools'
+    | '/api/image'
+    | '/api/memories'
+    | '/api/models'
+    | '/api/pack'
+    | '/api/memories/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/signup'
+    | '/bedrock-tools'
+    | '/chat'
+    | '/image-generator'
+    | '/minecraft'
+    | '/pack-creator'
+    | '/settings'
+    | '/tools'
+    | '/voice'
+    | '/api/bedrock-tool'
+    | '/api/chat'
+    | '/api/free-tools'
+    | '/api/image'
+    | '/api/memories'
+    | '/api/models'
+    | '/api/pack'
+    | '/api/memories/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/signup'
+    | '/_authenticated/bedrock-tools'
+    | '/_authenticated/chat'
+    | '/_authenticated/image-generator'
+    | '/_authenticated/minecraft'
+    | '/_authenticated/pack-creator'
+    | '/_authenticated/settings'
+    | '/_authenticated/tools'
+    | '/_authenticated/voice'
+    | '/api/bedrock-tool'
+    | '/api/chat'
+    | '/api/free-tools'
+    | '/api/image'
+    | '/api/memories'
+    | '/api/models'
+    | '/api/pack'
+    | '/api/memories/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LoginRoute: typeof LoginRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SignupRoute: typeof SignupRoute
+  ApiBedrockToolRoute: typeof ApiBedrockToolRoute
+  ApiChatRoute: typeof ApiChatRoute
+  ApiFreeToolsRoute: typeof ApiFreeToolsRoute
+  ApiImageRoute: typeof ApiImageRoute
+  ApiMemoriesRoute: typeof ApiMemoriesRouteWithChildren
+  ApiModelsRoute: typeof ApiModelsRoute
+  ApiPackRoute: typeof ApiPackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +314,207 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/bedrock-tools': {
+      id: '/_authenticated/bedrock-tools'
+      path: '/bedrock-tools'
+      fullPath: '/bedrock-tools'
+      preLoaderRoute: typeof AuthenticatedBedrockToolsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/chat': {
+      id: '/_authenticated/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof AuthenticatedChatRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/image-generator': {
+      id: '/_authenticated/image-generator'
+      path: '/image-generator'
+      fullPath: '/image-generator'
+      preLoaderRoute: typeof AuthenticatedImageGeneratorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/minecraft': {
+      id: '/_authenticated/minecraft'
+      path: '/minecraft'
+      fullPath: '/minecraft'
+      preLoaderRoute: typeof AuthenticatedMinecraftRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pack-creator': {
+      id: '/_authenticated/pack-creator'
+      path: '/pack-creator'
+      fullPath: '/pack-creator'
+      preLoaderRoute: typeof AuthenticatedPackCreatorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tools': {
+      id: '/_authenticated/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof AuthenticatedToolsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/voice': {
+      id: '/_authenticated/voice'
+      path: '/voice'
+      fullPath: '/voice'
+      preLoaderRoute: typeof AuthenticatedVoiceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/bedrock-tool': {
+      id: '/api/bedrock-tool'
+      path: '/api/bedrock-tool'
+      fullPath: '/api/bedrock-tool'
+      preLoaderRoute: typeof ApiBedrockToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/free-tools': {
+      id: '/api/free-tools'
+      path: '/api/free-tools'
+      fullPath: '/api/free-tools'
+      preLoaderRoute: typeof ApiFreeToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/image': {
+      id: '/api/image'
+      path: '/api/image'
+      fullPath: '/api/image'
+      preLoaderRoute: typeof ApiImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/memories': {
+      id: '/api/memories'
+      path: '/api/memories'
+      fullPath: '/api/memories'
+      preLoaderRoute: typeof ApiMemoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/models': {
+      id: '/api/models'
+      path: '/api/models'
+      fullPath: '/api/models'
+      preLoaderRoute: typeof ApiModelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pack': {
+      id: '/api/pack'
+      path: '/api/pack'
+      fullPath: '/api/pack'
+      preLoaderRoute: typeof ApiPackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/memories/$id': {
+      id: '/api/memories/$id'
+      path: '/$id'
+      fullPath: '/api/memories/$id'
+      preLoaderRoute: typeof ApiMemoriesIdRouteImport
+      parentRoute: typeof ApiMemoriesRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBedrockToolsRoute: typeof AuthenticatedBedrockToolsRoute
+  AuthenticatedChatRoute: typeof AuthenticatedChatRoute
+  AuthenticatedImageGeneratorRoute: typeof AuthenticatedImageGeneratorRoute
+  AuthenticatedMinecraftRoute: typeof AuthenticatedMinecraftRoute
+  AuthenticatedPackCreatorRoute: typeof AuthenticatedPackCreatorRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedToolsRoute: typeof AuthenticatedToolsRoute
+  AuthenticatedVoiceRoute: typeof AuthenticatedVoiceRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBedrockToolsRoute: AuthenticatedBedrockToolsRoute,
+  AuthenticatedChatRoute: AuthenticatedChatRoute,
+  AuthenticatedImageGeneratorRoute: AuthenticatedImageGeneratorRoute,
+  AuthenticatedMinecraftRoute: AuthenticatedMinecraftRoute,
+  AuthenticatedPackCreatorRoute: AuthenticatedPackCreatorRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedToolsRoute: AuthenticatedToolsRoute,
+  AuthenticatedVoiceRoute: AuthenticatedVoiceRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface ApiMemoriesRouteChildren {
+  ApiMemoriesIdRoute: typeof ApiMemoriesIdRoute
+}
+
+const ApiMemoriesRouteChildren: ApiMemoriesRouteChildren = {
+  ApiMemoriesIdRoute: ApiMemoriesIdRoute,
+}
+
+const ApiMemoriesRouteWithChildren = ApiMemoriesRoute._addFileChildren(
+  ApiMemoriesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  LoginRoute: LoginRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SignupRoute: SignupRoute,
+  ApiBedrockToolRoute: ApiBedrockToolRoute,
+  ApiChatRoute: ApiChatRoute,
+  ApiFreeToolsRoute: ApiFreeToolsRoute,
+  ApiImageRoute: ApiImageRoute,
+  ApiMemoriesRoute: ApiMemoriesRouteWithChildren,
+  ApiModelsRoute: ApiModelsRoute,
+  ApiPackRoute: ApiPackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
