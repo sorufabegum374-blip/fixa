@@ -1,14 +1,86 @@
 [
- {"capability":"code","source":"novatestv1-main.zip","outcome":"copy into project","status":"pending","next_action":"copy source (no .env, no old Cloud IDs)"},
- {"capability":"minecraft engine part 2","source":"ai_studio_code*.ts/.txt","outcome":"integrate","status":"pending","next_action":"add files + missing curseforge/performance-card modules"},
- {"capability":"schema","source":"drizzle/migrations 0000-0006","outcome":"migrate","status":"pending","next_action":"apply to new Lovable Cloud"},
- {"capability":"records: minecraft starter library","source":"0001 seed migration","outcome":"migrate","status":"pending","next_action":"apply seed"},
- {"capability":"records: memories, saved projects, pack usage","source":"old Cloud project","outcome":"migrate","status":"pending","next_action":"user exports CSV/JSON"},
- {"capability":"storage: saved-projects bucket","source":"old Cloud","outcome":"migrate","status":"pending","next_action":"create private bucket + policies; file bytes need export"},
- {"capability":"auth identities","source":"email/password + Google users","outcome":"migrate","status":"pending","next_action":"user exports users (email, id)"},
- {"capability":"auth providers","source":"email + Google","outcome":"migrate","status":"pending","next_action":"enable on new Cloud"},
- {"capability":"AI chat providers","source":"OPENROUTER/GEMINI/GROQ keys","outcome":"preserved","status":"pending","next_action":"user re-enters keys securely"},
- {"capability":"Firecrawl live research","source":"Firecrawl connection","outcome":"preserved","status":"pending","next_action":"link connection"},
- {"capability":"images/embeddings/voice","source":"Lovable AI","outcome":"preserved","status":"pending","next_action":"LOVABLE_API_KEY provisioned with Cloud"},
- {"capability":"verification","source":"-","outcome":"-","status":"pending","next_action":"tests + preview"}
+ {
+  "capability": "code",
+  "source": "novatestv1-main.zip",
+  "outcome": "copy into project",
+  "status": "done",
+  "next_action": "none"
+ },
+ {
+  "capability": "minecraft engine part 2",
+  "source": "ai_studio_code*.ts/.txt",
+  "outcome": "integrate",
+  "status": "verified",
+  "next_action": "none (9 test files, 52 tests pass)"
+ },
+ {
+  "capability": "schema",
+  "source": "drizzle/migrations 0000-0006",
+  "outcome": "migrate",
+  "status": "done",
+  "next_action": "none"
+ },
+ {
+  "capability": "records: minecraft starter library",
+  "source": "0001 seed migration",
+  "outcome": "migrate",
+  "status": "done",
+  "next_action": "none"
+ },
+ {
+  "capability": "records: memories, saved projects, pack usage",
+  "source": "old Cloud project",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "user exports CSV/JSON"
+ },
+ {
+  "capability": "storage: saved-projects bucket",
+  "source": "old Cloud",
+  "outcome": "migrate",
+  "status": "done",
+  "next_action": "bucket + owner policies created; old file bytes need export"
+ },
+ {
+  "capability": "auth identities",
+  "source": "email/password + Google users",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "user exports users (email, id)"
+ },
+ {
+  "capability": "auth providers",
+  "source": "email + Google",
+  "outcome": "migrate",
+  "status": "done",
+  "next_action": "email + Google enabled"
+ },
+ {
+  "capability": "AI chat providers",
+  "source": "OPENROUTER/GEMINI/GROQ keys",
+  "outcome": "preserved",
+  "status": "pending",
+  "next_action": "user re-enters keys securely"
+ },
+ {
+  "capability": "Firecrawl live research",
+  "source": "Firecrawl connection",
+  "outcome": "preserved",
+  "status": "pending",
+  "next_action": "link connection"
+ },
+ {
+  "capability": "images/embeddings/voice",
+  "source": "Lovable AI",
+  "outcome": "preserved",
+  "status": "done",
+  "next_action": "none"
+ },
+ {
+  "capability": "verification",
+  "source": "-",
+  "outcome": "-",
+  "status": "partial",
+  "next_action": "signed-in Pack Creator flow needs an account"
+ }
 ]

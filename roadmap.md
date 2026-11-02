@@ -32,3 +32,10 @@
 - [x] Add free provider keys (GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY)
 - [ ] Re-link Firecrawl for live Minecraft web research — waiting on user
 - [ ] Click a real password-reset email end to end — needs a real inbox
+
+# Part 2 – Pack Creator Studio engine
+- [x] Import project into new Lovable Cloud (schema, starter library, saved-projects storage, email + Google sign-in)
+- [x] Quality gate, performance profile, auto repair, Android device testing, CurseForge export, in-app file editor
+- [ ] Re-add AI provider keys (GEMINI/GROQ/OPENROUTER) and re-link Firecrawl — waiting on user
+- [ ] Bring over old users, memories and saved projects — waiting on user exports
+- [ ] Try signed-in Pack Creator flow — needs an account
