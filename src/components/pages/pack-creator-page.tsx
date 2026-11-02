@@ -1,19 +1,48 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Save } from 'lucide-react';
-import { saveNewProject, saveNewVersion, type SavedProject } from '@/lib/minecraft/saved-projects';
-import { savedProjectsKey } from '@/components/saved-projects';
-import { Boxes, Code2, Download, FileCode, Loader2, Palette, Package, Sun } from 'lucide-react';
+import {
+  Boxes,
+  Code2,
+  Download,
+  FileCode,
+  Loader2,
+  Palette,
+  Package,
+  Sun,
+  Save,
+  Wrench,
+  Smartphone,
+  Share2,
+  Edit3,
+} from 'lucide-react';
 import { AppShell } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { buildArchive } from '@/lib/minecraft/archive';
+import { saveNewProject, saveNewVersion, type SavedProject } from '@/lib/minecraft/saved-projects';
+import { savedProjectsKey } from '@/components/saved-projects';
 import type { PackFile } from '@/lib/minecraft/pack';
+import { validatePack } from '@/lib/minecraft/validate';
+import { normalizeVersion } from '@/lib/minecraft/pack';
+import { autoRepairPack } from '@/lib/minecraft/repair';
+import {
+  evaluatePackQuality,
+  type DeviceTestEvidence,
+} from '@/lib/minecraft/quality-gate';
+import {
+  analyzePerformance,
+  type PerformanceTier,
+} from '@/lib/minecraft/performance';
+import { PerformanceCard } from '@/components/minecraft/performance-card';
+import { AndroidModal } from '@/components/minecraft/android-modal';
+import { CurseForgeModal } from '@/components/minecraft/curseforge-modal';
+import { FileEditor } from '@/components/minecraft/file-editor';
 
 type Kind = 'resource' | 'behavior' | 'addon' | 'shader' | 'script';
 type Pack = { name: string; description: string; files: PackFile[] };
@@ -29,15 +58,82 @@ const KINDS: { id: Kind; label: string; hint: string; icon: typeof Palette; exam
 export function PackCreatorPage() {
   const [kind, setKind] = useState<Kind>('addon');
   const [idea, setIdea] = useState('');
-  const [version, setVersion] = useState('1.21.0');
+  const [version, setVersion] = useState('1.26.60');
+  const [selectedTier, setSelectedTier] = useState<PerformanceTier>('Medium');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pack, setPack] = useState<Pack | null>(null);
-  const [report, setReport] = useState<{ errors: string[]; warnings: string[]; placeholders: string[] }>({ errors: [], warnings: [], placeholders: [] });
-  const [open, setOpen] = useState<string | null>(null);
+  const [openFile, setOpenFile] = useState<string | null>(null);
+  const [editingFile, setEditingFile] = useState<PackFile | null>(null);
   const [saved, setSaved] = useState<SavedProject | null>(null);
   const [saving, setSaving] = useState(false);
+  const [testEvidence, setTestEvidence] = useState<DeviceTestEvidence | null>(null);
+
+  // Modals
+  const [showAndroidModal, setShowAndroidModal] = useState(false);
+  const [showCurseForgeModal, setShowCurseForgeModal] = useState(false);
+
   const qc = useQueryClient();
+
+  const currentFiles = useMemo(() => pack?.files ?? [], [pack]);
+
+  // Static validation report
+  const validationReport = useMemo(() => {
+    if (!pack) return { errors: [], warnings: [] };
+    return validatePack(pack.files, normalizeVersion(version), kind);
+  }, [pack, version, kind]);
+
+  // Quality evaluation
+  const quality = useMemo(() => {
+    return evaluatePackQuality(currentFiles, validationReport, testEvidence);
+  }, [currentFiles, validationReport, testEvidence]);
+
+  // Performance profile
+  const performanceAnalysis = useMemo(() => {
+    return analyzePerformance(currentFiles, selectedTier);
+  }, [currentFiles, selectedTier]);
+
+  async function generate(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    setPack(null);
+    setSaved(null);
+    setTestEvidence(null);
+
+    try {
+      const { data: s } = await supabase.auth.getSession();
+      if (!s.session) throw new Error('Please sign in to create packs.');
+      const res = await fetch('/api/pack', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.session.access_token}` },
+        body: JSON.stringify({ kind, idea, version }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Pack generation failed.');
+      setPack(data.pack);
+      setOpenFile(data.pack.files[0]?.path ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Pack generation failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function handleAutoRepair() {
+    if (!pack) return;
+    const result = autoRepairPack(pack.files, version, kind);
+    setPack({ ...pack, files: result.repairedFiles });
+    toast.success(`Repaired ${result.fixedIssues.length} issue(s)`);
+  }
+
+  function handleSaveEditedFile(path: string, newContent: string) {
+    if (!pack) return;
+    const nextFiles = pack.files.map((f) => (f.path === path ? { ...f, content: newContent } : f));
+    setPack({ ...pack, files: nextFiles });
+    toast.success(`Saved changes to ${path}`);
+  }
 
   async function save(asNewVersion: boolean) {
     if (!pack || saving) return;
@@ -51,29 +147,14 @@ export function PackCreatorPage() {
       } else {
         const p = await saveNewProject(supabase, snap, version, idea.slice(0, 200));
         setSaved(p);
-        toast.success(`Saved “${p.name}” to your projects`);
+        toast.success(`Saved "${p.name}" to your projects`);
       }
       void qc.invalidateQueries({ queryKey: savedProjectsKey });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not save project.');
-    } finally { setSaving(false); }
-  }
-
-  async function generate(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy) return;
-    setBusy(true); setError(''); setPack(null); setSaved(null);
-    try {
-      const { data: s } = await supabase.auth.getSession();
-      if (!s.session) throw new Error('Please sign in to create packs.');
-      const res = await fetch('/api/pack', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.session.access_token}` }, body: JSON.stringify({ kind, idea, version }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Pack generation failed.');
-      setPack(data.pack); setOpen(data.pack.files[0]?.path ?? null);
-      setReport({ errors: data.errors ?? [], warnings: data.warnings ?? [], placeholders: data.placeholders ?? [] });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Pack generation failed.');
-    } finally { setBusy(false); }
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function download() {
@@ -82,31 +163,65 @@ export function PackCreatorPage() {
     const ext = kind === 'addon' ? 'mcaddon' : 'mcpack';
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = `${pack.name.replace(/[^\w-]+/g, '_') || 'nova_pack'}.${ext}`; a.click();
+    a.href = url;
+    a.download = `${pack.name.replace(/[^\w-]+/g, '_') || 'nova_pack'}.${ext}`;
+    a.click();
     URL.revokeObjectURL(url);
   }
 
-  const current = pack?.files.find((f) => f.path === open);
+  const currentFileObj = pack?.files.find((f) => f.path === openFile);
 
   return (
     <AppShell threads={[]} onNewChat={() => {}} onSelectThread={() => {}} activeThreadId={null}>
       <div className="h-full overflow-y-auto">
-        <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-          <header className="mb-7 flex items-start gap-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary"><Package className="h-6 w-6" /></div>
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight">Pack Creator</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Describe your idea — Nova builds a ready-to-import Bedrock pack. Saved packs live in <Link to="/minecraft" className="text-primary underline">Minecraft › Saved projects</Link>.</p>
+        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+          <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                <Package className="h-6 w-6" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight">Pack Creator Studio</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Build, profile, repair, and export publishing-ready Minecraft Bedrock packs.
+                </p>
+              </div>
             </div>
+
+            {pack && (
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">Quality Status:</span>
+                <Badge
+                  className={cn(
+                    'px-2.5 py-1 text-xs font-semibold',
+                    quality.status === 'REAL DEVICE TESTED' && 'bg-emerald-500 text-white',
+                    quality.status === 'READY' && 'bg-primary text-primary-foreground',
+                    quality.status === 'READY WITH WARNINGS' && 'bg-amber-500 text-black',
+                    quality.status === 'FAILED' && 'bg-destructive text-destructive-foreground'
+                  )}
+                >
+                  {quality.status}
+                </Badge>
+              </div>
+            )}
           </header>
 
           <form onSubmit={generate} className="space-y-5">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
               {KINDS.map((k) => {
                 const Icon = k.icon;
                 return (
-                  <button type="button" key={k.id} onClick={() => setKind(k.id)}
-                    className={cn('rounded-2xl border p-4 text-left transition-all', kind === k.id ? 'border-primary bg-primary/10 nova-glow-sm' : 'border-border bg-card/60 hover:border-primary/40')}>
+                  <button
+                    type="button"
+                    key={k.id}
+                    onClick={() => setKind(k.id)}
+                    className={cn(
+                      'rounded-2xl border p-4 text-left transition-all',
+                      kind === k.id
+                        ? 'border-primary bg-primary/10 nova-glow-sm'
+                        : 'border-border bg-card/60 hover:border-primary/40'
+                    )}
+                  >
                     <Icon className="mb-3 h-5 w-5 text-primary" />
                     <p className="text-sm font-medium">{k.label}</p>
                     <p className="text-xs text-muted-foreground">{k.hint}</p>
@@ -114,51 +229,229 @@ export function PackCreatorPage() {
                 );
               })}
             </div>
-            <Textarea value={idea} onChange={(e) => setIdea(e.target.value)} rows={4} placeholder={KINDS.find((k) => k.id === kind)!.example} aria-label="Pack idea" />
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="grid gap-2 text-xs font-medium">Minimum Bedrock version
-                <Input value={version} onChange={(e) => setVersion(e.target.value)} className="w-40" placeholder="1.21.0" />
+
+            <Textarea
+              value={idea}
+              onChange={(e) => setIdea(e.target.value)}
+              rows={4}
+              placeholder={KINDS.find((k) => k.id === kind)!.example}
+              aria-label="Pack idea"
+            />
+
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <label className="grid gap-2 text-xs font-medium">
+                Target Bedrock Version
+                <Input
+                  value={version}
+                  onChange={(e) => setVersion(e.target.value)}
+                  className="w-40"
+                  placeholder="1.26.60"
+                />
               </label>
-              <Button type="submit" disabled={busy || !idea.trim()} className="nova-gradient nova-glow-sm hover:opacity-95">
-                {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busy ? 'Building pack…' : 'Create pack'}
+
+              <Button
+                type="submit"
+                disabled={busy || !idea.trim()}
+                className="nova-gradient nova-glow-sm hover:opacity-95"
+              >
+                {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {busy ? 'Compiling Pack Architecture…' : 'Generate Pack'}
               </Button>
             </div>
           </form>
 
-          {error && <p role="alert" className="mt-5 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="mt-5 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              {error}
+            </p>
+          )}
 
           {pack && (
-            <section className="mt-8 rounded-2xl border border-border bg-card/60 p-5">
-              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-medium">{pack.name}</h2>
-                  <p className="text-sm text-muted-foreground">{pack.description}</p>
+            <section className="mt-8 space-y-6">
+              {/* Performance Card */}
+              <PerformanceCard
+                analysis={performanceAnalysis}
+                selectedTier={selectedTier}
+                onSelectTier={setSelectedTier}
+              />
+
+              {/* Workspace */}
+              <div className="rounded-2xl border border-border bg-card/60 p-5">
+                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-medium">{pack.name}</h2>
+                    <p className="text-sm text-muted-foreground">{pack.description}</p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleAutoRepair}
+                      className="gap-1.5"
+                    >
+                      <Wrench className="h-4 w-4 text-primary" /> Auto Repair
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowAndroidModal(true)}
+                      className="gap-1.5"
+                    >
+                      <Smartphone className="h-4 w-4" /> Android Testing
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowCurseForgeModal(true)}
+                      className="gap-1.5"
+                    >
+                      <Share2 className="h-4 w-4" /> CurseForge Export
+                    </Button>
+
+                    {saved && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={saving}
+                        onClick={() => void save(true)}
+                        className="gap-1.5"
+                      >
+                        <Save className="h-4 w-4" /> Save as v{saved.latest_version + 1}
+                      </Button>
+                    )}
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={saving}
+                      onClick={() => void save(false)}
+                      className="gap-1.5"
+                    >
+                      <Save className="h-4 w-4" /> {saved ? 'Save Copy' : 'Save'}
+                    </Button>
+
+                    <Button size="sm" onClick={download} className="gap-1.5 nova-gradient">
+                      <Download className="h-4 w-4" /> Download .{kind === 'addon' ? 'mcaddon' : 'mcpack'}
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {saved && <Button variant="outline" disabled={saving} onClick={() => void save(true)} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save as v{saved.latest_version + 1}</Button>}
-                  <Button variant="outline" disabled={saving} onClick={() => void save(false)} className="gap-2">{saving && !saved ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{saved ? 'Save as new project' : 'Save to projects'}</Button>
-                  <Button onClick={download} className="gap-2"><Download className="h-4 w-4" />{report.errors.length ? 'Download anyway' : 'Download'} .{kind === 'addon' ? 'mcaddon' : 'mcpack'}</Button>
-                </div>
-              </div>
-              <div className="mb-4 space-y-1 rounded-lg border border-border bg-background/60 p-3 text-xs" aria-label="Validation report">
-                <p className="font-medium">{report.errors.length ? `✕ ${report.errors.length} problem(s) — may not import` : '✓ Manifests, UUIDs, JSON and file links checked'}</p>
-                {report.errors.map((x) => <p key={x} className="text-destructive">✕ {x}</p>)}
-                {report.warnings.map((x) => <p key={x} className="text-muted-foreground">⚠ {x}</p>)}
-                {report.placeholders.length > 0 && <p className="text-muted-foreground">🎨 {report.placeholders.length} placeholder texture(s) added — replace them with your own art.</p>}
-              </div>
-              <div className="grid gap-4 md:grid-cols-[240px_1fr]">
-                <ul className="space-y-1 text-sm">
-                  {pack.files.map((f) => (
-                    <li key={f.path}>
-                      <button onClick={() => setOpen(f.path)} className={cn('w-full truncate rounded-md px-2 py-1.5 text-left font-mono text-xs', open === f.path ? 'bg-primary/15 text-foreground' : 'text-muted-foreground hover:bg-secondary')}>{f.path}</button>
-                    </li>
+
+                {/* Validation Banner */}
+                <div className="mb-4 space-y-1 rounded-lg border border-border bg-background/60 p-3 text-xs">
+                  <p className="font-semibold text-foreground">
+                    {validationReport.errors.length > 0
+                      ? `✕ ${validationReport.errors.length} Blocking Error(s)`
+                      : '✓ Static Verification Passed'}
+                  </p>
+                  {validationReport.errors.map((x, i) => (
+                    <p key={i} className="text-destructive">• {x}</p>
                   ))}
-                </ul>
-                {current?.encoding === 'base64'
-                  ? <div className="rounded-lg bg-background p-4"><img src={`data:image/png;base64,${current.content}`} alt={current.path} className="h-32 w-32 [image-rendering:pixelated]" /></div>
-                  : <pre className="max-h-[480px] overflow-auto rounded-lg bg-background p-4 text-xs"><code>{current?.content}</code></pre>}
+                  {validationReport.warnings.map((x, i) => (
+                    <p key={i} className="text-muted-foreground">• {x}</p>
+                  ))}
+                </div>
+
+                {/* File Tree & Content */}
+                <div className="grid gap-4 md:grid-cols-[260px_1fr]">
+                  <div className="space-y-1">
+                    <p className="px-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Package Assets ({pack.files.length})
+                    </p>
+                    <ul className="max-h-[460px] overflow-auto space-y-1">
+                      {pack.files.map((f) => (
+                        <li key={f.path} className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setOpenFile(f.path)}
+                            className={cn(
+                              'flex-1 truncate rounded-md px-2 py-1.5 text-left font-mono text-xs transition-colors',
+                              openFile === f.path
+                                ? 'bg-primary/15 text-foreground font-semibold'
+                                : 'text-muted-foreground hover:bg-secondary'
+                            )}
+                          >
+                            {f.path}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingFile(f)}
+                            className="p-1 text-muted-foreground hover:text-foreground"
+                            title="Edit file"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between border-b border-border pb-2 mb-2">
+                      <p className="font-mono text-xs text-muted-foreground truncate">{openFile}</p>
+                      {currentFileObj && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setEditingFile(currentFileObj)}
+                          className="h-7 text-xs gap-1"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" /> Edit
+                        </Button>
+                      )}
+                    </div>
+                    {currentFileObj?.encoding === 'base64' ? (
+                      <div className="flex items-center justify-center rounded-lg bg-background p-6">
+                        <img
+                          src={`data:image/png;base64,${currentFileObj.content}`}
+                          alt={currentFileObj.path}
+                          className="h-32 w-32 [image-rendering:pixelated] border border-border rounded"
+                        />
+                      </div>
+                    ) : (
+                      <pre className="max-h-[440px] overflow-auto rounded-lg bg-background p-4 text-xs font-mono">
+                        <code>{currentFileObj?.content}</code>
+                      </pre>
+                    )}
+                  </div>
+                </div>
               </div>
             </section>
+          )}
+
+          {/* Modals */}
+          {pack && (
+            <>
+              <AndroidModal
+                open={showAndroidModal}
+                onOpenChange={setShowAndroidModal}
+                packName={pack.name}
+                onDownloadPack={download}
+                onSubmitEvidence={(evidence) => {
+                  setTestEvidence(evidence);
+                  toast.success('Certified as REAL DEVICE TESTED');
+                }}
+              />
+
+              <CurseForgeModal
+                open={showCurseForgeModal}
+                onOpenChange={setShowCurseForgeModal}
+                packName={pack.name}
+                packDescription={pack.description}
+                version={version}
+                files={pack.files}
+                isAddon={kind === 'addon'}
+              />
+
+              <FileEditor
+                open={Boolean(editingFile)}
+                onOpenChange={(o) => !o && setEditingFile(null)}
+                file={editingFile}
+                onSaveFile={handleSaveEditedFile}
+              />
+            </>
           )}
         </main>
       </div>
