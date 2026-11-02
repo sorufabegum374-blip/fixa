@@ -73,8 +73,11 @@ export function analyzePerformance(files: PackFile[], selectedTier: PerformanceT
     if (file.path.endsWith('.png')) {
       textureCount++;
     } else if (file.path.endsWith('.texture_set.json')) {
-      pbrTextureSetCount++;
-      hasPbr = true;
+      // Color-only texture sets are cheap; only normal/heightmap/MER layers make it a PBR workload.
+      if (/"(normal|heightmap|metalness_emissive_roughness(_subsurface)?)"\s*:/.test(file.content)) {
+        pbrTextureSetCount++;
+        hasPbr = true;
+      }
     } else if (file.path.includes('/entities/') && file.path.endsWith('.json')) {
       entityCount++;
     } else if (file.path.endsWith('.js') || file.path.endsWith('.ts')) {
