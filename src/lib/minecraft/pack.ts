@@ -19,7 +19,7 @@ const packRoot = (path: string) => (path.includes('/') ? path.split('/')[0] + '/
 
 /** Rewrites every manifest with fresh UUIDs, numeric versions and correct BP↔RP dependencies. */
 export function finalizePack(files: PackFile[], version: [number, number, number], uuid: () => string = () => crypto.randomUUID()) {
-  const out: PackFile[] = files.flatMap((f) => { const p = safePath(f.path); return p && typeof f.content === 'string' ? [{ path: p, content: f.content }] : []; }).slice(0, 80);
+  const out: PackFile[] = files.flatMap((f) => { const p = safePath(f.path); return p && typeof f.content === 'string' ? [{ path: p, content: f.content, ...(f.encoding === 'base64' ? { encoding: 'base64' as const } : {}) }] : []; }).slice(0, 80);
   const manifests = out.filter((f) => f.path.split('/').pop() === 'manifest.json');
   const parsed = manifests.map((f) => {
     let m: any; try { m = JSON.parse(f.content); } catch { m = {}; }

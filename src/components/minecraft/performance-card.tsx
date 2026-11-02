@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Cpu, Smartphone, AlertTriangle, Lightbulb } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PERFORMANCE_TIERS, type PerformanceAnalysis, type PerformanceTier } from '@/lib/minecraft/performance';
@@ -88,7 +89,7 @@ export function PerformanceCard({ analysis, selectedTier, onSelectTier }: Perfor
   );
 }
 
-function Stat({ label, value, hint, warn, icon }: { label: string; value: string; hint?: string; warn?: boolean; icon?: React.ReactNode }) {
+function Stat({ label, value, hint, warn, icon }: { label: string; value: string; hint?: string; warn?: boolean; icon?: ReactNode }) {
   return (
     <div className={cn('rounded-lg border bg-background/60 p-3', warn ? 'border-destructive/50' : 'border-border')}>
       <p className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-muted-foreground">

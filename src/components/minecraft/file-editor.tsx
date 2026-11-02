@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FileCode, Save } from 'lucide-react';
 import {
   Dialog,
@@ -19,6 +19,7 @@ interface FileEditorProps {
 
 export function FileEditor({ open, onOpenChange, file, onSaveFile }: FileEditorProps) {
   const [content, setContent] = useState(file?.content ?? '');
+  useEffect(() => setContent(file?.content ?? ''), [file]);
 
   if (!file) return null;
 
