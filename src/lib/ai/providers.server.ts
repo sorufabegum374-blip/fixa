@@ -1,6 +1,13 @@
-// Server-only multi-provider chat client (OpenAI-compatible endpoints) with
-// streaming, tool calls and automatic fallback. Keys come from server secrets.
-import { PROVIDERS, fallbackChain, type ModelInfo, type ProviderId } from "./registry";
+// Server-only multi-provider chat client with streaming, tool calls and
+// automatic fallback. OpenAI-compatible models use /chat/completions; Claude
+// models use the Messages API (/messages). Keys come from server secrets.
+import { GatewayError, streamMessage } from "@lovable.dev/ai-gateway";
+import { PROVIDERS, fallbackChain, usesMessagesApi, type ModelInfo, type ProviderId } from "./registry";
+import { applyAnthropicEvent, newStreamState, toAnthropic, toAnthropicTools } from "./anthropic";
+
+/** Output budget for Claude chat replies (the Messages API requires one). */
+const CLAUDE_MAX_TOKENS = 32000;
+type BuiltInClaude = "anthropic/claude-sonnet-5" | "anthropic/claude-haiku-4-5" | "anthropic/claude-opus-5-5";
 
 export function configuredProviders(): Set<ProviderId> {
   const set = new Set<ProviderId>();
@@ -34,8 +41,76 @@ function headersFor(m: ModelInfo): Record<string, string> {
   return h;
 }
 
+function gatewayFailure(e: unknown): ProviderError {
+  if (e instanceof GatewayError) {
+    const status = e.httpStatus ?? 502;
+    const msg = status === 429 ? "Built-in AI is busy right now. Try again shortly."
+      : status === 402 ? "Built-in AI credits are used up. Add credits in workspace settings."
+      : `Built-in AI: ${String(e.message).slice(0, 200)}`;
+    return new ProviderError(msg, status, false);
+  }
+  return e instanceof ProviderError ? e : new ProviderError(e instanceof Error ? e.message : "Claude failed", 502, true);
+}
+
+/** One streamed Claude reply via the Messages API (built-in gateway or your own Anthropic key). */
+async function streamClaude(m: ModelInfo, messages: Msg[], tools: unknown[] | undefined, onText: (t: string) => void, signal?: AbortSignal) {
+  const { system, messages: msgs } = toAnthropic(messages);
+  const claudeTools = tools && m.tools ? toAnthropicTools(tools) : [];
+  const state = newStreamState();
+  if (m.provider === "lovable") {
+    try {
+      const stream = await streamMessage({
+        model: m.model as BuiltInClaude,
+        max_tokens: CLAUDE_MAX_TOKENS,
+        ...(system ? { system } : {}),
+        messages: msgs as never,
+        ...(claudeTools.length ? { tools: claudeTools } : {}),
+      }, signal ? { signal } : {});
+      for await (const ev of stream) { applyAnthropicEvent(state, ev, onText); if (state.done) break; }
+    } catch (e) { if (signal?.aborted) throw e; throw gatewayFailure(e); }
+    return { text: state.text, calls: state.calls };
+  }
+  const res = await fetch(`${PROVIDERS[m.provider].baseURL}/messages`, {
+    method: "POST",
+    signal: signal ?? null,
+    headers: { "Content-Type": "application/json", "x-api-key": process.env[PROVIDERS[m.provider].secret] ?? "", "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({ model: m.model, max_tokens: CLAUDE_MAX_TOKENS, stream: true, ...(system ? { system } : {}), messages: msgs, ...(claudeTools.length ? { tools: claudeTools } : {}) }),
+  });
+  if (!res.ok || !res.body) {
+    const detail = await res.text().catch(() => "");
+    let msg = `${PROVIDERS[m.provider].label} returned status ${res.status}.`;
+    try { const j = JSON.parse(detail); if (j.error?.message) msg = `${PROVIDERS[m.provider].label}: ${String(j.error.message).slice(0, 200)}`; } catch { /* keep */ }
+    if (res.status === 429 || res.status === 529) msg = `${PROVIDERS[m.provider].label} is rate limited or overloaded.`;
+    throw new ProviderError(msg, res.status, res.status === 429 || res.status >= 500);
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  try {
+    while (!state.done) {
+      const { value, done } = await reader.read();
+      buf += done ? dec.decode() : dec.decode(value, { stream: true });
+      if (done && buf.trim()) buf += "\n";
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0 && !state.done) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith("data:")) continue;
+        let ev: unknown;
+        try { ev = JSON.parse(line.slice(5).trim()); } catch { continue; }
+        try { applyAnthropicEvent(state, ev, onText); } catch (e) { throw new ProviderError(e instanceof Error ? e.message : "Claude error", 502, true); }
+      }
+      if (done) break;
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+  return { text: state.text, calls: state.calls };
+}
+
 /** One streamed completion. Emits text deltas; returns final text + tool calls. */
 async function streamOnce(m: ModelInfo, messages: Msg[], tools: unknown[] | undefined, onText: (t: string) => void, signal?: AbortSignal) {
+  if (usesMessagesApi(m)) return streamClaude(m, messages, tools, onText, signal);
   const res = await fetch(`${PROVIDERS[m.provider].baseURL}/chat/completions`, {
     method: "POST",
     headers: headersFor(m),
@@ -105,7 +180,7 @@ export async function runChat(o: RunOptions): Promise<{ text: string; model: Mod
     throw new ProviderError(
       o.needsVision
         ? "No image-capable free model is configured. Add a Gemini or OpenRouter key, or pick a vision model."
-        : "No free AI provider key is configured yet. Add GEMINI_API_KEY, GROQ_API_KEY or OPENROUTER_API_KEY, or choose the Built-in model.",
+        : "No free AI provider key is configured yet. Add GEMINI_API_KEY, GROQ_API_KEY or OPENROUTER_API_KEY, or pick a built-in OpenAI, Claude or Gemini model.",
       503, false);
   }
   const errors: string[] = [];
