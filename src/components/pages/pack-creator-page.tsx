@@ -52,7 +52,7 @@ type Pack = { name: string; description: string; files: PackFile[] };
 const KINDS: { id: Kind; label: string; hint: string; icon: typeof Palette; example: string }[] = [
   { id: 'resource', label: 'Resource pack', hint: 'Textures, sounds, UI text', icon: Palette, example: 'Rename diamonds to "Crystals" and make the sky look warmer at sunset' },
   { id: 'behavior', label: 'Behavior pack', hint: 'Mobs, items, recipes', icon: FileCode, example: 'Add a crafting recipe for saddles and make zombies drop feathers' },
-  { id: 'addon', label: 'Full add-on', hint: 'Blocks, items, mobs, armor', icon: Boxes, example: 'A friendly "Nova Golem" mob that follows players and drops glowstone' },
+  { id: 'addon', label: 'Full add-on', hint: 'Blocks, items, mobs, armor', icon: Boxes, example: 'A friendly "Fixa Golem" mob that follows players and drops glowstone' },
   { id: 'script', label: 'Script API', hint: 'JavaScript gameplay', icon: Code2, example: 'Show a welcome form when a player joins and give them a starter kit' },
   { id: 'shader', label: 'Shaders', hint: 'Fog, lighting, water', icon: Sun, example: 'Cinematic shaders with golden sunsets, misty fog and clear blue water' },
 ];

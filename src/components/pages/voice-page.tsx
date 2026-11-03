@@ -27,7 +27,7 @@ export function VoicePage() {
     <AppShell threads={[]} onNewChat={() => {}} onSelectThread={() => {}} activeThreadId={null}>
       <div className="h-full overflow-y-auto">
         <main className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 py-10 text-center sm:px-6">
-          <h1 className="text-2xl font-semibold tracking-tight">Talk to Nova</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Talk to Fixa</h1>
           <p className="mt-1 text-sm text-muted-foreground">A live spoken call — ask about anything, the weather, or Minecraft.</p>
 
           <div className={cn('my-10 flex h-40 w-40 items-center justify-center rounded-full nova-gradient', call.status === 'connected' && 'nova-glow animate-pulse')}>
@@ -64,7 +64,7 @@ export function VoicePage() {
             <ul className="mt-8 w-full space-y-2 text-left">
               {lines.map((l) => (
                 <li key={l.id} className={cn('rounded-xl px-4 py-2 text-sm', l.role === 'you' ? 'ml-10 bg-primary/15' : 'mr-10 bg-card/70')}>
-                  <span className="mr-2 text-xs font-medium text-muted-foreground">{l.role === 'you' ? 'You' : 'Nova'}</span>{l.text}
+                  <span className="mr-2 text-xs font-medium text-muted-foreground">{l.role === 'you' ? 'You' : 'Fixa'}</span>{l.text}
                 </li>
               ))}
             </ul>

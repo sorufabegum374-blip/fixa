@@ -77,21 +77,21 @@ export function ChatInput({
   };
 
   return (
-    <div className="border-t border-border bg-background/80 px-4 py-4 backdrop-blur-xl">
+    <div className="px-4 pb-4 pt-2">
       <form
         onSubmit={handleSubmit}
         className="mx-auto w-full max-w-3xl"
       >
+        <div className="rgb-ring rounded-[1.75rem]">
         <div
           className={cn(
-            'flex items-end gap-2 rounded-2xl border border-border bg-card p-2 transition-all',
-            'focus-within:border-primary/50 focus-within:nova-glow-sm'
+            'glass-core flex items-end gap-2 rounded-[inherit] p-2.5 transition-all'
           )}
         >
           {allowImage && (
             <>
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ''; }} />
-              <button type="button" onClick={() => fileRef.current?.click()} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Attach image">
+              <button type="button" onClick={() => fileRef.current?.click()} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Attach image">
                 <ImagePlus className="h-4 w-4" />
               </button>
             </>
@@ -102,15 +102,15 @@ export function ChatInput({
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={handleKeyDown}
             rows={1}
-            placeholder="Message Nova AI…"
+            placeholder="Ask Fixa anything…"
             disabled={disabled}
-            className="max-h-[200px] flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50"
+            className="max-h-[200px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] outline-none placeholder:text-muted-foreground disabled:opacity-50"
           />
           {isStreaming ? (
             <button
               type="button"
               onClick={onStop}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-foreground transition-colors hover:bg-secondary/70"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-secondary/70"
               aria-label="Stop generating"
             >
               <Square className="h-4 w-4 fill-current" />
@@ -120,7 +120,7 @@ export function ChatInput({
               type="submit"
               disabled={!value.trim() || disabled}
               className={cn(
-                'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all',
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all',
                 value.trim() && !disabled
                   ? 'nova-gradient nova-glow-sm hover:opacity-90'
                   : 'bg-secondary text-muted-foreground'
@@ -131,6 +131,7 @@ export function ChatInput({
             </button>
           )}
         </div>
+        </div>
         {image && allowImage && (
           <div className="mt-2 flex items-center gap-2">
             <img src={image} alt="Attached" className="h-12 w-12 rounded-lg border border-border object-cover" />
@@ -138,8 +139,8 @@ export function ChatInput({
           </div>
         )}
         {imageError && <p role="alert" className="mt-2 text-xs text-destructive">{imageError}</p>}
-        <div className="mt-2 text-center text-xs text-muted-foreground/70">
-          {footer ?? 'Nova AI may produce inaccurate information.'}
+        <div className="mt-3 text-center text-[11px] tracking-wide text-muted-foreground/60">
+          {footer ?? 'Fixa may produce inaccurate information.'}
         </div>
       </form>
     </div>

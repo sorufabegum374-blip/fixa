@@ -64,7 +64,7 @@ export function Sidebar({
     await supabase.auth.signOut();
     navigate({ to: '/login', replace: true });
   };
-  const display = user?.name || user?.email || 'Nova User';
+  const display = user?.name || user?.email || 'Fixa User';
 
   return (
     <>
@@ -80,12 +80,12 @@ export function Sidebar({
 
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex h-full w-72 flex-col border-r border-border bg-card/80 backdrop-blur-xl transition-transform duration-300 lg:static lg:translate-x-0',
-          open ? 'translate-x-0' : '-translate-x-full'
+          'liquid-glass fixed left-3 top-3 z-50 flex h-[calc(100%-1.5rem)] w-72 flex-col overflow-hidden rounded-[1.75rem] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:static lg:m-3 lg:mr-0 lg:h-[calc(100%-1.5rem)] lg:translate-x-0',
+          open ? 'translate-x-0' : '-translate-x-[110%]'
         )}
       >
         {/* Header */}
-        <div className="flex h-16 items-center justify-between border-b border-border px-4">
+        <div className="flex h-16 items-center justify-between px-5">
           <Link to="/chat" className="transition-opacity hover:opacity-90">
             <Logo size="md" />
           </Link>
@@ -104,7 +104,7 @@ export function Sidebar({
         <div className="p-3">
           <Button
             onClick={onNewChat}
-            className="w-full justify-start gap-2 nova-gradient nova-glow-sm hover:opacity-95"
+            className="w-full justify-start gap-2 rounded-full nova-gradient hover:opacity-95"
           >
             <Plus className="h-4 w-4" />
             New Chat
@@ -121,10 +121,10 @@ export function Sidebar({
                 key={item.href}
                 to={item.href}
                 className={cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors',
+                  'flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition-all',
                   active
-                    ? 'bg-primary/15 text-foreground'
-                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                    ? 'bg-secondary text-foreground shadow-[inset_0_1px_0_var(--glass-edge)]'
+                    : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
                 )}
               >
                 <Icon className="h-[18px] w-[18px]" />
@@ -151,7 +151,7 @@ export function Sidebar({
                   <button
                     onClick={() => onSelectThread(thread.id)}
                     className={cn(
-                      'group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                      'group flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors',
                       activeThreadId === thread.id
                         ? 'bg-secondary text-foreground'
                         : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
@@ -167,12 +167,12 @@ export function Sidebar({
         </div>
 
         {/* Footer / user */}
-        <div className="flex items-center gap-1 border-t border-border p-3">
+        <div className="m-2 flex items-center gap-1 rounded-2xl bg-secondary/50 p-1.5">
           <Link
             to="/settings"
-            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-2 transition-colors hover:bg-secondary"
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-secondary"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-sm font-medium nova-gradient-text">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full nova-gradient text-sm font-semibold">
               {display.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 overflow-hidden">

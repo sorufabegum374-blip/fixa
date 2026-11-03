@@ -4,12 +4,12 @@ import { SettingsPage } from "@/components/pages/settings-page";
 export const Route = createFileRoute('/_authenticated/settings')({
   head: () => ({
     meta: [
-      { title: "Settings — Nova AI" },
+      { title: "Settings — Fixa" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "description", content: "Manage your Nova AI profile, preferences, and saved memories." },
-      { property: "og:title", content: "Settings — Nova AI" },
-      { property: "og:description", content: "Manage your Nova AI profile, preferences, and saved memories." },
+      { name: "description", content: "Manage your Fixa profile, preferences, and saved memories." },
+      { property: "og:title", content: "Settings — Fixa" },
+      { property: "og:description", content: "Manage your Fixa profile, preferences, and saved memories." },
     ],
   }),
   component: SettingsPage,

@@ -48,7 +48,7 @@ export function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar (mobile) */}
-        <header className="flex h-16 items-center gap-3 border-b border-border bg-card/60 px-4 backdrop-blur-xl lg:hidden">
+        <header className="liquid-glass mx-3 mt-3 flex h-14 items-center gap-3 rounded-full px-3 lg:hidden">
           <Button
             variant="ghost"
             size="icon"

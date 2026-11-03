@@ -11,10 +11,10 @@ export const Route = createFileRoute("/reset-password")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Choose a new password — Nova AI" },
-      { name: "description", content: "Set a new password for your Nova AI account." },
-      { property: "og:title", content: "Choose a new password — Nova AI" },
-      { property: "og:description", content: "Set a new password for your Nova AI account." },
+      { title: "Choose a new password — Fixa" },
+      { name: "description", content: "Set a new password for your Fixa account." },
+      { property: "og:title", content: "Choose a new password — Fixa" },
+      { property: "og:description", content: "Set a new password for your Fixa account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

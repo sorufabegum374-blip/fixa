@@ -129,7 +129,7 @@ export function ChatPanel({ threadId }: ChatPanelProps) {
               <div className="flex items-center gap-3 px-4 py-5 sm:px-6 animate-fade-in">
                 <Logo size="sm" withText={false} />
                 <LoadingDots className="ml-1" />
-                <span className="text-sm text-muted-foreground">Nova is thinking…</span>
+                <span className="text-sm text-muted-foreground">Fixa is thinking…</span>
               </div>
             )}
             <div ref={bottomRef} className="h-4" />
