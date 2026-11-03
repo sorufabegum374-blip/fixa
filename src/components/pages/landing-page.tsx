@@ -36,7 +36,7 @@ function GlassCard({ icon: Icon, title, body, className }: { icon: typeof Messag
         style={{ background: 'radial-gradient(22rem circle at var(--mx) var(--my), oklch(1 0 0 / 0.09), transparent 60%)' }}
       />
       <div className="rgb-ring mb-6 inline-flex h-11 w-11 rounded-2xl">
-        <div className="ring-surface flex h-full w-full items-center justify-center rounded-[inherit]">
+        <div className="glass-core flex h-full w-full items-center justify-center rounded-[inherit]">
           <Icon className="h-5 w-5" />
         </div>
       </div>

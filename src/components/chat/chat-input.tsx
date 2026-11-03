@@ -85,7 +85,7 @@ export function ChatInput({
         <div className="rgb-ring rounded-[1.75rem]">
         <div
           className={cn(
-            'ring-surface flex items-end gap-2 rounded-[inherit] p-2.5 transition-all'
+            'glass-core flex items-end gap-2 rounded-[inherit] p-2.5 transition-all'
           )}
         >
           {allowImage && (
