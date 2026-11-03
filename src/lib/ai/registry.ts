@@ -1,7 +1,10 @@
 // Central AI model registry. Shared by browser (selector) and server (routing).
 // Holds no secrets: each provider names the server-side secret it needs.
 
-export type ProviderId = "gemini" | "groq" | "cerebras" | "openrouter" | "lovable";
+export type ProviderId = "gemini" | "groq" | "cerebras" | "openrouter" | "lovable" | "openai" | "anthropic";
+
+/** Model maker, used to group built-in models in the selector. */
+export type ModelFamily = "google" | "openai" | "anthropic";
 
 export interface ProviderInfo {
   id: ProviderId;
@@ -23,6 +26,8 @@ export interface ModelInfo {
   strengths: ("chat" | "coding" | "reasoning" | "vision" | "fast")[];
   vision: boolean;
   tools: boolean;
+  /** Maker of a built-in model, for grouping in the selector. */
+  family?: ModelFamily;
 }
 
 export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
@@ -71,6 +76,24 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     limits: "Uses the workspace's small monthly AI allowance; after that it needs paid credits. Never used automatically — only when you pick it.",
     signupUrl: "",
   },
+  openai: {
+    id: "openai",
+    label: "OpenAI (your own key)",
+    secret: "OPENAI_API_KEY",
+    baseURL: "https://api.openai.com/v1",
+    free: false,
+    limits: "Optional. Billed to your own OpenAI account. Not needed — the built-in OpenAI models work without a key. Never used automatically.",
+    signupUrl: "https://platform.openai.com/api-keys",
+  },
+  anthropic: {
+    id: "anthropic",
+    label: "Anthropic Claude (your own key)",
+    secret: "ANTHROPIC_API_KEY",
+    baseURL: "https://api.anthropic.com/v1",
+    free: false,
+    limits: "Optional. Billed to your own Anthropic account. Not needed — the built-in Claude models work without a key. Never used automatically.",
+    signupUrl: "https://console.anthropic.com/settings/keys",
+  },
 };
 
 export const MODELS: ModelInfo[] = [
@@ -84,8 +107,30 @@ export const MODELS: ModelInfo[] = [
   { id: "openrouter:gemma", provider: "openrouter", model: "google/gemma-4-31b-it:free", label: "Gemma 4 31B (OpenRouter free)", strengths: ["chat", "vision"], vision: true, tools: true },
   { id: "openrouter:nemotron", provider: "openrouter", model: "nvidia/nemotron-3-ultra-550b-a55b:free", label: "Nemotron 3 Ultra (OpenRouter free)", strengths: ["reasoning"], vision: false, tools: true },
   { id: "openrouter:north-code", provider: "openrouter", model: "cohere/north-mini-code:free", label: "North Mini Code (OpenRouter free)", strengths: ["coding"], vision: false, tools: true },
-  { id: "lovable:gemini-flash", provider: "lovable", model: "google/gemini-3-flash-preview", label: "Built-in Gemini Flash (uses allowance)", strengths: ["chat", "coding", "vision"], vision: true, tools: true },
+  { id: "lovable:gemini-flash", provider: "lovable", model: "google/gemini-3-flash-preview", label: "Built-in Gemini Flash (uses allowance)", strengths: ["chat", "coding", "vision"], vision: true, tools: true, family: "google" },
+  { id: "lovable:gpt-5.4-mini", provider: "lovable", model: "openai/gpt-5.4-mini", label: "OpenAI GPT-5.4 Mini", strengths: ["chat", "coding", "fast", "vision"], vision: true, tools: true, family: "openai" },
+  { id: "lovable:claude-sonnet-5", provider: "lovable", model: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5", strengths: ["chat", "coding", "reasoning", "vision"], vision: true, tools: true, family: "anthropic" },
+  { id: "lovable:claude-haiku-4-5", provider: "lovable", model: "anthropic/claude-haiku-4-5", label: "Claude Haiku 4.5", strengths: ["chat", "fast", "vision"], vision: true, tools: true, family: "anthropic" },
+  { id: "lovable:claude-opus-5-5", provider: "lovable", model: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5", strengths: ["coding", "reasoning", "vision"], vision: true, tools: true, family: "anthropic" },
+  { id: "openai:gpt-5.4-mini", provider: "openai", model: "gpt-5.4-mini", label: "GPT-5.4 Mini (your key)", strengths: ["chat", "coding", "fast", "vision"], vision: true, tools: true, family: "openai" },
+  { id: "anthropic:claude-sonnet-5", provider: "anthropic", model: "claude-sonnet-5", label: "Claude Sonnet 5 (your key)", strengths: ["chat", "coding", "reasoning", "vision"], vision: true, tools: true, family: "anthropic" },
+  { id: "anthropic:claude-haiku-4-5", provider: "anthropic", model: "claude-haiku-4-5", label: "Claude Haiku 4.5 (your key)", strengths: ["chat", "fast", "vision"], vision: true, tools: true, family: "anthropic" },
 ];
+
+export const FAMILY_LABELS: Record<ModelFamily, string> = { google: "Google Gemini", openai: "OpenAI", anthropic: "Anthropic Claude" };
+
+/** Claude models speak the Messages API; everything else uses Chat Completions. */
+export function usesMessagesApi(m: Pick<ModelInfo, "provider" | "model">): boolean {
+  return m.provider === "anthropic" || m.model.startsWith("anthropic/");
+}
+
+/** Models offered in the Pack Creator: Auto plus the built-in models (no personal key needed). */
+export const PACK_MODELS = MODELS.filter((m) => m.provider === "lovable");
+
+/** Resolves a Pack Creator choice to a built-in model, or undefined for Auto/unknown. */
+export function packModel(id: string | undefined): ModelInfo | undefined {
+  return PACK_MODELS.find((m) => m.id === id);
+}
 
 export const AUTO_MODEL = "auto";
 

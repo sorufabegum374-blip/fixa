@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { finalizePack, normalizeVersion, type PackFile } from "@/lib/minecraft/pack";
 import { promptGuide } from "@/lib/minecraft/registry";
+import { AUTO_MODEL, packModel } from "@/lib/ai/registry";
 import { addMissingTextures, pinScriptVersions, validatePack } from "@/lib/minecraft/validate";
 
 const KINDS = ["resource", "behavior", "addon", "shader", "script"] as const;
@@ -21,11 +22,14 @@ export const Route = createFileRoute("/api/pack")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        let body: { kind?: string; idea?: string; version?: string };
+        let body: { kind?: string; idea?: string; version?: string; model?: string };
         try { body = await request.clone().json(); } catch { return Response.json({ error: "Invalid request." }, { status: 400 }); }
         const kind = KINDS.find((k) => k === body.kind);
         const idea = body.idea?.trim().slice(0, 1500);
         if (!kind || !idea) return Response.json({ error: "Choose a pack type and describe your idea." }, { status: 400 });
+        const chosen = body.model && body.model !== AUTO_MODEL ? packModel(body.model) : undefined;
+        if (body.model && body.model !== AUTO_MODEL && !chosen) return Response.json({ error: "Unknown AI model. Pick another model or Auto." }, { status: 400 });
+        const model = chosen?.model;
         const { authorize, ai } = await import("@/lib/minecraft/usage.server");
         const auth = await authorize(request, "pack", kind);
         if (auth instanceof Response) return auth;
@@ -38,7 +42,7 @@ export const Route = createFileRoute("/api/pack")({
               { role: "system", content: `You are an expert Minecraft Bedrock add-on developer. First plan every block, item, entity, recipe and asset the idea needs, then produce ${GUIDE[kind]} Target Bedrock ${engine.join(".")}. ${promptGuide(engine)}Valid JSON only (no comments), namespaced identifiers like 'nova:<name>'. Reference textures as 'textures/...' paths without extension; do not output PNG data (placeholders are generated). Always include README.md explaining the pack and how to install it. Paths use forward slashes.` },
               { role: "user", content: idea },
             ],
-          }));
+          }, model));
           // 2. Server-controlled manifests, scripts, assets
           let files: PackFile[] = finalizePack(pack.files, engine).files;
           pinScriptVersions(files, engine);
@@ -47,7 +51,7 @@ export const Route = createFileRoute("/api/pack")({
           const broken = files.filter((f) => report.errors.some((e) => e.startsWith(f.path)) && !f.path.endsWith("manifest.json"));
           if (broken.length) {
             try {
-              const fixed = JSON.parse(await ai({ response_format: { type: "json_schema", json_schema: { name: "fix", strict: true, schema: FILES_SCHEMA } }, messages: [{ role: "system", content: `Fix these Minecraft Bedrock ${engine.join(".")} files. Errors: ${report.errors.join(" ")} Return the corrected files with the same paths.` }, { role: "user", content: JSON.stringify(broken) }] }));
+              const fixed = JSON.parse(await ai({ response_format: { type: "json_schema", json_schema: { name: "fix", strict: true, schema: FILES_SCHEMA } }, messages: [{ role: "system", content: `Fix these Minecraft Bedrock ${engine.join(".")} files. Errors: ${report.errors.join(" ")} Return the corrected files with the same paths.` }, { role: "user", content: JSON.stringify(broken) }] }, model));
               for (const f of fixed.files as PackFile[]) { const t = files.find((x) => x.path === f.path); if (t) t.content = f.content; }
               report = validatePack(files, engine, kind);
             } catch { /* keep original report */ }
@@ -55,7 +59,7 @@ export const Route = createFileRoute("/api/pack")({
           const added = addMissingTextures(files);
           report = validatePack(files, engine, kind);
           files = files.filter((f) => !f.path.endsWith(".material.bin"));
-          return Response.json({ pack: { ...pack, files }, kind, errors: report.errors, warnings: report.warnings, placeholders: added });
+          return Response.json({ pack: { ...pack, files }, kind, model: chosen?.id ?? AUTO_MODEL, errors: report.errors, warnings: report.warnings, placeholders: added });
         } catch (e) {
           const status = (e as { status?: number }).status ?? 502;
           return Response.json({ error: e instanceof Error && status !== 502 ? e.message : "The AI returned an unreadable pack. Please try again." }, { status });

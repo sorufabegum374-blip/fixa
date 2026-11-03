@@ -22,6 +22,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AUTO_MODEL, FAMILY_LABELS, PACK_MODELS, type ModelFamily } from '@/lib/ai/registry';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { buildArchive } from '@/lib/minecraft/archive';
@@ -59,6 +61,7 @@ export function PackCreatorPage() {
   const [kind, setKind] = useState<Kind>('addon');
   const [idea, setIdea] = useState('');
   const [version, setVersion] = useState('1.26.60');
+  const [packModelId, setPackModelId] = useState<string>(AUTO_MODEL);
   const [selectedTier, setSelectedTier] = useState<PerformanceTier>('Medium');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -108,7 +111,7 @@ export function PackCreatorPage() {
       const res = await fetch('/api/pack', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.session.access_token}` },
-        body: JSON.stringify({ kind, idea, version }),
+        body: JSON.stringify({ kind, idea, version, model: packModelId }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Pack generation failed.');
@@ -247,6 +250,26 @@ export function PackCreatorPage() {
                   className="w-40"
                   placeholder="1.26.60"
                 />
+              </label>
+
+              <label className="grid gap-2 text-xs font-medium">
+                AI Model
+                <Select value={packModelId} onValueChange={setPackModelId}>
+                  <SelectTrigger aria-label="AI model for pack generation" className="w-56 text-xs">
+                    <SelectValue placeholder="Auto" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={AUTO_MODEL} className="text-xs">Auto (Gemini, best available)</SelectItem>
+                    {(['anthropic', 'openai', 'google'] as ModelFamily[]).map((fam) => (
+                      <SelectGroup key={fam}>
+                        <SelectLabel className="text-xs">{FAMILY_LABELS[fam]} · no API key needed</SelectLabel>
+                        {PACK_MODELS.filter((m) => m.family === fam).map((m) => (
+                          <SelectItem key={m.id} value={m.id} className="text-xs">{m.label.replace(' (uses allowance)', '')}</SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ))}
+                  </SelectContent>
+                </Select>
               </label>
 
               <Button
