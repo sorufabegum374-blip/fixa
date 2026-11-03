@@ -5,20 +5,16 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system definition.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ * Fixa design system — "liquid glass + RGB light".
+ * Near-black graphite canvas, translucent refractive glass surfaces and a
+ * spectral RGB light used sparingly (chat box ring, brand mark, intro).
+ * All colors are oklch tokens; components use only semantic utilities.
  */
 
 @theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -59,66 +55,90 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-edge: var(--glass-edge);
+  --color-rgb-red: var(--rgb-red);
+  --color-rgb-green: var(--rgb-green);
+  --color-rgb-blue: var(--rgb-blue);
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.152 0.012 307.6);
-  --foreground: oklch(0.967 0.004 308.4);
-  --card: oklch(0.26 0.03 307.5 / 0.45);
-  --card-foreground: oklch(0.967 0.004 308.4);
-  --popover: oklch(0.22 0.03 307.5 / 0.75);
-  --popover-foreground: oklch(0.967 0.004 308.4);
-  --primary: oklch(0.627 0.233 304.1);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.247 0.021 307.5);
-  --secondary-foreground: oklch(0.967 0.004 308.4);
-  --muted: oklch(0.269 0.019 307.7);
-  --muted-foreground: oklch(0.665 0.032 307.9);
-  --accent: oklch(0.58 0.21 312.3);
-  --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.579 0.214 27.2);
+  --radius: 1rem;
+  --background: oklch(0.11 0.006 264);
+  --foreground: oklch(0.97 0.003 264);
+  --card: oklch(1 0 0 / 0.045);
+  --card-foreground: oklch(0.97 0.003 264);
+  --popover: oklch(0.17 0.008 264 / 0.82);
+  --popover-foreground: oklch(0.97 0.003 264);
+  --primary: oklch(0.97 0.003 264);
+  --primary-foreground: oklch(0.13 0.006 264);
+  --secondary: oklch(1 0 0 / 0.07);
+  --secondary-foreground: oklch(0.97 0.003 264);
+  --muted: oklch(1 0 0 / 0.06);
+  --muted-foreground: oklch(0.7 0.01 264);
+  --accent: oklch(0.72 0.17 230);
+  --accent-foreground: oklch(0.13 0.006 264);
+  --destructive: oklch(0.64 0.22 25);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 0.12);
-  --input: oklch(1 0 0 / 0.14);
-  --ring: oklch(0.627 0.233 304.1);
-  --chart-1: oklch(0.627 0.233 304.1);
-  --chart-2: oklch(0.618 0.24 311.9);
-  --chart-3: oklch(0.795 0.136 216.1);
-  --chart-4: oklch(0.786 0.161 163.9);
-  --chart-5: oklch(0.65 0.201 353.3);
-  --sidebar: oklch(0.2 0.03 307.5 / 0.45);
-  --sidebar-foreground: oklch(0.967 0.004 308.4);
-  --sidebar-primary: oklch(0.627 0.233 304.1);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.247 0.021 307.5);
-  --sidebar-accent-foreground: oklch(0.967 0.004 308.4);
-  --sidebar-border: oklch(0.284 0.032 307.2);
-  --sidebar-ring: oklch(0.627 0.233 304.1);
-  --nova-grad-end: oklch(0.675 0.267 324.3);
-  --nova-text-1: oklch(0.693 0.192 305.9);
-  --nova-text-2: oklch(0.737 0.232 327.6);
-  --nova-glass: oklch(0.26 0.03 307.4 / 0.35);
-  --nova-scroll: oklch(0.321 0.038 307.1);
-  --nova-scroll-hover: oklch(0.392 0.049 307.1);
+  --border: oklch(1 0 0 / 0.1);
+  --input: oklch(1 0 0 / 0.12);
+  --ring: oklch(0.78 0.15 225);
+  --chart-1: oklch(0.68 0.24 25);
+  --chart-2: oklch(0.84 0.2 145);
+  --chart-3: oklch(0.66 0.21 262);
+  --chart-4: oklch(0.8 0.15 200);
+  --chart-5: oklch(0.7 0.25 330);
+  --sidebar: oklch(1 0 0 / 0.035);
+  --sidebar-foreground: oklch(0.97 0.003 264);
+  --sidebar-primary: oklch(0.97 0.003 264);
+  --sidebar-primary-foreground: oklch(0.13 0.006 264);
+  --sidebar-accent: oklch(1 0 0 / 0.07);
+  --sidebar-accent-foreground: oklch(0.97 0.003 264);
+  --sidebar-border: oklch(1 0 0 / 0.08);
+  --sidebar-ring: oklch(0.78 0.15 225);
+
+  /* Liquid glass */
+  --glass: oklch(1 0 0 / 0.055);
+  --glass-strong: oklch(1 0 0 / 0.09);
+  --glass-edge: oklch(1 0 0 / 0.16);
+  --glass-shine: linear-gradient(180deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.02) 40%, transparent 60%, oklch(1 0 0 / 0.05));
+  --glass-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), inset 0 -1px 0 oklch(1 0 0 / 0.04), 0 1px 2px oklch(0 0 0 / 0.3), 0 20px 50px -20px oklch(0 0 0 / 0.6);
+
+  /* Spectral RGB light */
+  --rgb-red: oklch(0.66 0.26 22);
+  --rgb-green: oklch(0.86 0.24 145);
+  --rgb-blue: oklch(0.62 0.24 264);
+  --rgb-spectrum: oklch(0.66 0.26 22), oklch(0.82 0.19 70), oklch(0.86 0.24 145), oklch(0.82 0.15 200), oklch(0.62 0.24 264), oklch(0.68 0.27 320), oklch(0.66 0.26 22);
+  --rgb-linear: linear-gradient(90deg, oklch(0.7 0.24 22), oklch(0.84 0.18 70), oklch(0.86 0.22 145), oklch(0.82 0.15 200), oklch(0.66 0.23 264), oklch(0.72 0.25 320));
+
+  /* Legacy aliases used across pages */
+  --nova-grad-end: oklch(0.86 0.01 264);
+  --nova-glass: var(--glass);
+  --nova-scroll: oklch(1 0 0 / 0.12);
+  --nova-scroll-hover: oklch(1 0 0 / 0.22);
+}
+
+@property --fx-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
 
 @layer base {
   * {
     border-color: var(--color-border);
   }
-
+  html { color-scheme: dark; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
-    background-image:
-      radial-gradient(60rem 60rem at 80% -10%, oklch(0.627 0.233 304.1 / 0.12), transparent 60%),
-      radial-gradient(50rem 50rem at -10% 10%, oklch(0.618 0.24 311.9 / 0.1), transparent 55%),
-      radial-gradient(40rem 40rem at 50% 110%, oklch(0.7 0.15 216 / 0.14), transparent 60%);
-    background-attachment: fixed;
+    letter-spacing: -0.005em;
   }
+  ::selection { background: oklch(0.72 0.17 230 / 0.35); }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--nova-scroll); border-radius: 9999px; }
@@ -126,48 +146,123 @@
 }
 
 @theme {
-  --animate-fade-in: fade-in 0.4s ease-out;
+  --animate-fade-in: fade-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-fade-in-fast: fade-in-fast 0.2s ease-out;
   --animate-glow-pulse: glow-pulse 3s ease-in-out infinite;
   --animate-nova-spin: nova-spin 1s linear infinite;
-  @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-rgb-spin: rgb-spin 6s linear infinite;
+  @keyframes fade-in { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
   @keyframes fade-in-fast { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes glow-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.85; } }
+  @keyframes glow-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.9; } }
   @keyframes nova-spin { to { transform: rotate(360deg); } }
+  @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
+  @keyframes rgb-spin { to { --fx-angle: 360deg; } }
 }
 
+/* ---------- Glass ---------- */
+@utility liquid-glass {
+  position: relative;
+  background: var(--glass-shine), var(--glass);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+@utility liquid-glass-strong {
+  position: relative;
+  background: var(--glass-shine), var(--glass-strong);
+  backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+@utility nova-glass {
+  background: var(--glass-shine), var(--glass);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ---------- Primary / accent (legacy names kept so every page restyles) ---------- */
+@utility nova-gradient {
+  background-image: linear-gradient(180deg, oklch(1 0 0), oklch(0.86 0.006 264));
+  color: var(--primary-foreground);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.9), 0 6px 24px -8px oklch(1 0 0 / 0.35);
+}
 @utility nova-glow {
-  box-shadow: 0 0 0 1px oklch(0.627 0.233 304.1 / 0.25), 0 8px 40px -8px oklch(0.627 0.233 304.1 / 0.45);
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.14), 0 10px 40px -10px oklch(0.72 0.17 230 / 0.45);
 }
 @utility nova-glow-sm {
-  box-shadow: 0 0 0 1px oklch(0.627 0.233 304.1 / 0.2), 0 4px 24px -6px oklch(0.627 0.233 304.1 / 0.35);
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.12), 0 6px 24px -8px oklch(0.72 0.17 230 / 0.35);
 }
 @utility text-glow {
-  text-shadow: 0 0 24px oklch(0.627 0.233 304.1 / 0.55);
-}
-@utility nova-gradient {
-  background-image: linear-gradient(135deg, var(--primary), var(--nova-grad-end));
+  text-shadow: 0 0 28px oklch(1 0 0 / 0.35);
 }
 @utility nova-gradient-text {
-  background-image: linear-gradient(135deg, var(--nova-text-1), var(--nova-text-2));
+  background-image: linear-gradient(180deg, oklch(1 0 0), oklch(0.72 0.01 264));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-@utility nova-glass {
-  background: var(--nova-glass);
-  backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid oklch(1 0 0 / 0.12);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 8px 32px oklch(0 0 0 / 0.25);
+
+/* ---------- RGB light ---------- */
+@utility rgb-text {
+  background-image: var(--rgb-linear);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rgb-slide 6s linear infinite;
+}
+@utility rgb-line {
+  background-image: var(--rgb-linear);
+  background-size: 200% 100%;
+  animation: rgb-slide 4s linear infinite;
 }
 
-/* Liquid glass surfaces */
-@layer components {
-  .bg-card, .bg-popover, .bg-sidebar, [class*="bg-card/"], [class*="bg-secondary"], [class*="bg-muted"] {
-    backdrop-filter: blur(20px) saturate(160%);
+/* Animated spectral ring + soft bloom. Element needs a border radius. */
+@utility rgb-ring {
+  position: relative;
+  isolation: isolate;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--fx-angle), var(--rgb-spectrum));
+    animation: rgb-spin 6s linear infinite;
+    pointer-events: none;
   }
-  .bg-card, .bg-popover, .bg-sidebar {
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), 0 8px 30px oklch(0 0 0 / 0.2);
+  &::before {
+    z-index: -1;
+    padding: 1.5px;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  &::after {
+    z-index: -2;
+    inset: 2px;
+    filter: blur(22px);
+    opacity: 0.45;
+    transition: opacity 0.4s ease, filter 0.4s ease;
+  }
+  &:focus-within::after {
+    opacity: 0.8;
+    filter: blur(28px);
+  }
+}
+
+/* ---------- Ambient canvas ---------- */
+@layer components {
+  .bg-popover {
+    backdrop-filter: blur(30px) saturate(180%);
+    box-shadow: var(--glass-shadow);
+  }
+  .bg-card, .bg-sidebar, [class*="bg-card/"] {
+    backdrop-filter: blur(28px) saturate(180%);
+  }
+  .bg-card {
+    background-image: var(--glass-shine);
+    box-shadow: var(--glass-shadow);
   }
   body::before {
     content: "";
@@ -176,14 +271,40 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(30rem 30rem at 20% 30%, oklch(0.627 0.233 304.1 / 0.22), transparent 60%),
-      radial-gradient(26rem 26rem at 80% 70%, oklch(0.7 0.18 216 / 0.18), transparent 60%);
-    filter: blur(40px);
-    animation: nova-liquid 18s ease-in-out infinite alternate;
+      radial-gradient(28rem 28rem at 18% 22%, oklch(0.62 0.24 264 / 0.2), transparent 60%),
+      radial-gradient(24rem 24rem at 82% 30%, oklch(0.68 0.27 320 / 0.13), transparent 60%),
+      radial-gradient(26rem 26rem at 60% 85%, oklch(0.82 0.15 200 / 0.12), transparent 60%);
+    filter: blur(50px);
+    animation: fixa-ambient 22s ease-in-out infinite alternate;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
 }
-@keyframes nova-liquid {
+
+@keyframes fixa-ambient {
   0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(6%, -4%) scale(1.1); }
-  100% { transform: translate(-5%, 5%) scale(0.95); }
+  50% { transform: translate(5%, -4%) scale(1.08); }
+  100% { transform: translate(-4%, 5%) scale(0.96); }
+}
+@keyframes rgb-slide { to { background-position: 200% 0; } }
+
+/* ---------- Intro sequence ---------- */
+@keyframes intro-line { 0% { transform: scaleX(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: scaleX(1); opacity: 1; } }
+@keyframes intro-line-out { to { transform: scaleY(60); opacity: 0; } }
+@keyframes intro-letter { from { opacity: 0; transform: translateY(40%) rotateX(-80deg); filter: blur(14px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes intro-orb { from { opacity: 0; transform: scale(0.6) rotate(-30deg); filter: blur(30px) saturate(0); } to { opacity: 1; transform: scale(1) rotate(0); filter: blur(0) saturate(1); } }
+@keyframes intro-flash { 0% { opacity: 0; } 15% { opacity: 0.9; } 100% { opacity: 0; } }
+@keyframes intro-up { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes intro-veil { to { opacity: 0; visibility: hidden; } }
+@keyframes shimmer-sweep { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
