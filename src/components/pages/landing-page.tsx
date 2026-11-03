@@ -85,7 +85,7 @@ export function LandingPage() {
           alt="Iridescent liquid glass sculpture refracting red, green and blue light"
           width={1536}
           height={1536}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[min(92vmin,860px)] w-[min(92vmin,860px)] -translate-x-1/2 -translate-y-1/2 object-contain opacity-60 mix-blend-screen transition-transform duration-700 ease-out"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[min(92vmin,860px)] w-[min(92vmin,860px)] object-contain opacity-60 mix-blend-screen transition-transform duration-700 ease-out"
           style={{ transform: `translate(calc(-50% + ${tilt.x * -30}px), calc(-50% + ${tilt.y * -30}px)) rotate(${tilt.x * 8}deg)` }}
         />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-background to-transparent" />
