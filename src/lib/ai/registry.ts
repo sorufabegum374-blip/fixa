@@ -108,6 +108,8 @@ export const MODELS: ModelInfo[] = [
   { id: "openrouter:nemotron", provider: "openrouter", model: "nvidia/nemotron-3-ultra-550b-a55b:free", label: "Nemotron 3 Ultra (OpenRouter free)", strengths: ["reasoning"], vision: false, tools: true },
   { id: "openrouter:north-code", provider: "openrouter", model: "cohere/north-mini-code:free", label: "North Mini Code (OpenRouter free)", strengths: ["coding"], vision: false, tools: true },
   { id: "lovable:gemini-flash", provider: "lovable", model: "google/gemini-3-flash-preview", label: "Built-in Gemini Flash (uses allowance)", strengths: ["chat", "coding", "vision"], vision: true, tools: true, family: "google" },
+  { id: "lovable:gpt-6-astra", provider: "lovable", model: "openai/gpt-6-astra", label: "OpenAI GPT-6 Astra", strengths: ["chat", "coding", "reasoning", "vision"], vision: true, tools: true, family: "openai" },
+  { id: "lovable:gpt-5.5", provider: "lovable", model: "openai/gpt-5.5", label: "OpenAI GPT-5.5", strengths: ["chat", "coding", "reasoning", "vision"], vision: true, tools: true, family: "openai" },
   { id: "lovable:gpt-5.4-mini", provider: "lovable", model: "openai/gpt-5.4-mini", label: "OpenAI GPT-5.4 Mini", strengths: ["chat", "coding", "fast", "vision"], vision: true, tools: true, family: "openai" },
   { id: "lovable:claude-sonnet-5", provider: "lovable", model: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5", strengths: ["chat", "coding", "reasoning", "vision"], vision: true, tools: true, family: "anthropic" },
   { id: "lovable:claude-haiku-4-5", provider: "lovable", model: "anthropic/claude-haiku-4-5", label: "Claude Haiku 4.5", strengths: ["chat", "fast", "vision"], vision: true, tools: true, family: "anthropic" },

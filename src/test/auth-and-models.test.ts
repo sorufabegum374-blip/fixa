@@ -60,6 +60,8 @@ d3("built-in OpenAI and Claude models", () => {
   const builtIn = new Set(["lovable"] as const);
   i3("offers the requested OpenAI and Claude models through the built-in service (no personal key)", () => {
     for (const [id, model, label] of [
+      ["lovable:gpt-6-astra", "openai/gpt-6-astra", "OpenAI GPT-6 Astra"],
+      ["lovable:gpt-5.5", "openai/gpt-5.5", "OpenAI GPT-5.5"],
       ["lovable:gpt-5.4-mini", "openai/gpt-5.4-mini", "OpenAI GPT-5.4 Mini"],
       ["lovable:claude-sonnet-5", "anthropic/claude-sonnet-5", "Claude Sonnet 5"],
       ["lovable:claude-haiku-4-5", "anthropic/claude-haiku-4-5", "Claude Haiku 4.5"],
