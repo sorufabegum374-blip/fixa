@@ -3,7 +3,7 @@ import orb from '@/assets/fixa-glass-orb.jpg';
 
 const LETTERS = ['F', 'i', 'x', 'a'];
 const SEEN_KEY = 'fixa:intro-seen';
-const DURATION_MS = 4600;
+const DURATION_MS = 4200;
 
 /**
  * Cinematic opening: a spectral light line ignites, bursts, the liquid-glass

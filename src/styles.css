@@ -309,3 +309,10 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 @keyframes marquee { to { transform: translateX(-50%); } }
+
+/* Dense glass for content sitting inside an rgb-ring, so the bloom glows around it rather than through it. */
+@utility ring-surface {
+  background: var(--glass-shine), oklch(0.14 0.006 264 / 0.9);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14);
+}
