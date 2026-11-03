@@ -45,10 +45,10 @@ export function MessageBubble({ message }: MessageBubbleProps) {
       <div className={cn('flex max-w-[85%] flex-col gap-1.5 sm:max-w-[75%]', isUser && 'items-end')}>
         <div
           className={cn(
-            'rounded-2xl px-4 py-3 text-sm leading-relaxed',
+            'rounded-3xl px-4 py-3 text-[15px] leading-relaxed',
             isUser
-              ? 'nova-gradient text-primary-foreground rounded-tr-sm'
-              : 'bg-card border border-border text-card-foreground rounded-tl-sm'
+              ? 'liquid-glass-strong text-foreground rounded-tr-md'
+              : 'liquid-glass text-card-foreground rounded-tl-md'
           )}
         >
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
