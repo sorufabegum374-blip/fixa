@@ -1,4 +1,4 @@
-// Free, keyless public APIs Nova can use: Open-Meteo weather, Wikipedia,
+// Free, keyless public APIs Fixa can use: Open-Meteo weather, Wikipedia,
 // mcsrvstat.us Minecraft server status, and DuckDuckGo instant answers.
 const UA = { "User-Agent": "NovaAI/1.0 (https://lovable.app)" };
 

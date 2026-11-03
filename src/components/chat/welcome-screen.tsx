@@ -24,7 +24,7 @@ export function WelcomeScreen({ onPickPrompt }: WelcomeScreenProps) {
       <div className="mb-6 flex flex-col items-center text-center">
         <Logo size="xl" withText={false} className="mb-5" />
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          <span className="nova-gradient-text">Nova AI</span>
+          <span className="nova-gradient-text">Fixa</span>
         </h1>
         <p className="mt-3 max-w-md text-balance text-muted-foreground">
           Your intelligent companion for ideas, writing, code, and creativity.

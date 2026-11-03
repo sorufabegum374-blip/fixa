@@ -35,7 +35,7 @@ export const AI_TOOLS = [
   {
     id: 'chat',
     name: 'AI Chat',
-    description: 'Have natural conversations with Nova for answers, ideas, and help.',
+    description: 'Have natural conversations with Fixa for answers, ideas, and help.',
     category: 'Conversation',
     icon: 'messageSquare' as const,
     status: 'available' as const,
@@ -53,7 +53,7 @@ export const AI_TOOLS = [
   {
     id: 'voice',
     name: 'Voice Chat',
-    description: 'Talk to Nova in a live spoken call.',
+    description: 'Talk to Fixa in a live spoken call.',
     category: 'Conversation',
     icon: 'mic' as const,
     status: 'available' as const,

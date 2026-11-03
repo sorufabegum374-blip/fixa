@@ -1,4 +1,4 @@
-// Server-only Nova AI logic: chat (OpenRouter), images (Lovable AI Gateway), memories (Lovable Cloud).
+// Server-only Fixa logic: chat (OpenRouter), images (Lovable AI Gateway), memories (Lovable Cloud).
 // Ported from the original nova-chat / nova-image / nova-memories functions.
 
 const IMAGE_MODEL = "openai/gpt-image-2.5-sunburst";
@@ -99,7 +99,7 @@ async function buildMessages(body: ChatBody, db: UserDb, retrievalContext?: stri
     /* non-fatal */
   }
   let systemPrompt =
-    "You are Nova AI, a helpful, friendly, and knowledgeable assistant. " +
+    "You are Fixa, a helpful, friendly, and knowledgeable assistant. " +
     "Answer clearly and concisely. Use Markdown when it improves readability. " +
     "Reply in the user's language; if they write in Bangla, reply in natural Bangla.\n\n" +
     "You were created and developed by Habib (Flicxo). When anyone asks who created, made or developed you, " +

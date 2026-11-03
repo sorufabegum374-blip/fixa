@@ -28,7 +28,7 @@ export function profile(v: Ver) {
 export function compatibilityNotes(v: Ver, kind: string) {
   const p = profile(v), notes: string[] = [];
   if (!p.supported) notes.push(`Bedrock ${v.join('.')} is older than the supported minimum ${MIN_SUPPORTED.join('.')}; files target ${MIN_SUPPORTED.join('.')} formats and may not load.`);
-  if (p.future) notes.push(`Bedrock ${v.join('.')} is newer than Nova's verified data (${LATEST_KNOWN.join('.')}); newest features are not assumed.`);
+  if (p.future) notes.push(`Bedrock ${v.join('.')} is newer than Fixa's verified data (${LATEST_KNOWN.join('.')}); newest features are not assumed.`);
   if (kind === 'shader' && !p.vibrantVisuals) notes.push('Vibrant Visuals (PBR, atmospherics, color grading) needs Bedrock 1.21.90+ on a supported device; only classic fog effects will apply.');
   if (kind === 'shader') notes.push('Bedrock uses RenderDragon: custom .material.bin/GLSL shaders and Java shader packs are not supported.');
   return notes;

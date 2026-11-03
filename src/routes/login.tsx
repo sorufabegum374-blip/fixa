@@ -13,12 +13,12 @@ export const Route = createFileRoute("/login")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in — Nova AI" },
+      { title: "Sign in — Fixa" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "description", content: "Access your Nova AI workspace." },
-      { property: "og:title", content: "Sign in — Nova AI" },
-      { property: "og:description", content: "Access your Nova AI workspace." },
+      { name: "description", content: "Access your Fixa workspace." },
+      { property: "og:title", content: "Sign in — Fixa" },
+      { property: "og:description", content: "Access your Fixa workspace." },
     ],
   }),
   component: function Page() {

@@ -64,7 +64,7 @@ export function Sidebar({
     await supabase.auth.signOut();
     navigate({ to: '/login', replace: true });
   };
-  const display = user?.name || user?.email || 'Nova User';
+  const display = user?.name || user?.email || 'Fixa User';
 
   return (
     <>

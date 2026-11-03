@@ -102,7 +102,7 @@ export function ChatInput({
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={handleKeyDown}
             rows={1}
-            placeholder="Message Nova AI…"
+            placeholder="Message Fixa…"
             disabled={disabled}
             className="max-h-[200px] flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50"
           />
@@ -139,7 +139,7 @@ export function ChatInput({
         )}
         {imageError && <p role="alert" className="mt-2 text-xs text-destructive">{imageError}</p>}
         <div className="mt-2 text-center text-xs text-muted-foreground/70">
-          {footer ?? 'Nova AI may produce inaccurate information.'}
+          {footer ?? 'Fixa may produce inaccurate information.'}
         </div>
       </form>
     </div>

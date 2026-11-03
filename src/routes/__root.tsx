@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Nova AI — Your Intelligent Companion" },
-      { name: "description", content: "Nova AI is a premium AI assistant for chat, image generation, and a suite of productivity tools." },
+      { title: "Fixa — Your Intelligent Companion" },
+      { name: "description", content: "Fixa is a premium AI assistant for chat, image generation, and a suite of productivity tools." },
       { name: "theme-color", content: "#1a0b2e" },
-      { property: "og:title", content: "Nova AI — Your Intelligent Companion" },
+      { property: "og:title", content: "Fixa — Your Intelligent Companion" },
       { property: "og:description", content: "Premium AI assistant for chat, image generation, and productivity tools." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

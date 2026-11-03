@@ -81,7 +81,7 @@ export function ModelPicker({ value, onChange }: { value: string; onChange: (v: 
               <p className="text-muted-foreground">{p.limits}</p>
             </div>
           ))}
-          <p className="text-muted-foreground">If a free model hits its limit or fails, Nova switches to the next free model and tells you. Built-in OpenAI, Claude and Gemini models need no API key; they use your workspace AI allowance and are never used unless you pick them.</p>
+          <p className="text-muted-foreground">If a free model hits its limit or fails, Fixa switches to the next free model and tells you. Built-in OpenAI, Claude and Gemini models need no API key; they use your workspace AI allowance and are never used unless you pick them.</p>
         </PopoverContent>
       </Popover>
     </div>

@@ -29,7 +29,7 @@ export function Logo({ className, size = 'md', withText = true }: LogoProps) {
           className="h-1/2 w-1/2 text-primary-foreground"
           aria-hidden="true"
         >
-          {/* Nova star burst */}
+          {/* Fixa star burst */}
           <path
             d="M12 2c.4 3.8 1.9 5.3 5.7 5.7-3.8.4-5.3 1.9-5.7 5.7-.4-3.8-1.9-5.3-5.7-5.7C9.1 7.3 10.6 5.8 11 2z"
             fill="currentColor"
@@ -43,7 +43,7 @@ export function Logo({ className, size = 'md', withText = true }: LogoProps) {
       </div>
       {withText && (
         <span className={cn('font-semibold tracking-tight', s.text)}>
-          <span className="nova-gradient-text">Nova</span>{' '}
+          <span className="nova-gradient-text">Fixa</span>{' '}
           <span className="text-foreground/80">AI</span>
         </span>
       )}

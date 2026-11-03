@@ -1,4 +1,4 @@
-// Shared domain types for Nova AI.
+// Shared domain types for Fixa.
 // These describe the shape of data that flows through the UI.
 // AI provider integration is wired up later; these types let the
 // UI be built now without fake responses.

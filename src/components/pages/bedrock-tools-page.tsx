@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 
 type Mode = 'command' | 'fix' | 'check';
 const MODES = [
-  { id: 'command' as const, label: 'Command Helper', icon: Terminal, placeholder: 'e.g. Give every player a diamond sword named "Nova Blade"' },
+  { id: 'command' as const, label: 'Command Helper', icon: Terminal, placeholder: 'e.g. Give every player a diamond sword named "Fixa Blade"' },
   { id: 'fix' as const, label: 'Error Fixer', icon: Wrench, placeholder: 'Paste the content-log error and the broken file here…' },
   { id: 'check' as const, label: 'Pack Checker', icon: FileSearch, placeholder: '' },
 ];

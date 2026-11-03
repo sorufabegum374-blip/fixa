@@ -37,7 +37,7 @@ function headersFor(m: ModelInfo): Record<string, string> {
   const p = PROVIDERS[m.provider];
   const key = process.env[p.secret] ?? "";
   const h: Record<string, string> = { "Content-Type": "application/json", Authorization: `Bearer ${key}` };
-  if (m.provider === "openrouter") { h["HTTP-Referer"] = "https://nova-ai.app"; h["X-Title"] = "Nova AI"; }
+  if (m.provider === "openrouter") { h["HTTP-Referer"] = "https://nova-ai.app"; h["X-Title"] = "Fixa"; }
   return h;
 }
 

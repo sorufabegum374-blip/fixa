@@ -63,7 +63,7 @@ export function FreeToolsPanel() {
   return (
     <section className="mb-10 rounded-2xl border border-border bg-card/60 p-5 backdrop-blur-xl">
       <h2 className="mb-1 text-lg font-medium">Free live tools</h2>
-      <p className="mb-4 text-sm text-muted-foreground">Instant lookups — no account needed. Nova also uses these during voice calls.</p>
+      <p className="mb-4 text-sm text-muted-foreground">Instant lookups — no account needed. Fixa also uses these during voice calls.</p>
       <div className="mb-4 flex flex-wrap gap-2">
         {TOOLS.map((t) => { const Icon = t.icon; return (
           <Button key={t.id} type="button" size="sm" variant={tool === t.id ? 'default' : 'outline'} onClick={() => { setTool(t.id); setResult(null); setError(''); }} className="gap-1.5"><Icon className="h-4 w-4" />{t.label}</Button>

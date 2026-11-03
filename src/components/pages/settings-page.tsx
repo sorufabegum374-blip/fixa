@@ -181,7 +181,7 @@ export function SettingsPage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="name">Full name</Label>
-                      <Input id="name" defaultValue="Nova User" />
+                      <Input id="name" defaultValue="Fixa User" />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="email">Email</Label>
@@ -196,7 +196,7 @@ export function SettingsPage() {
                   <div>
                     <h2 className="text-lg font-medium">Appearance</h2>
                     <p className="text-sm text-muted-foreground">
-                      Customize how Nova AI looks.
+                      Customize how Fixa looks.
                     </p>
                   </div>
                   <Separator />
@@ -250,8 +250,8 @@ export function SettingsPage() {
                       Memory
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Nova remembers what you tell it to. These saved memories
-                      are included in future conversations so Nova can
+                      Fixa remembers what you tell it to. These saved memories
+                      are included in future conversations so Fixa can
                       personalize its responses. Only save non-sensitive
                       information — never passwords or API keys.
                     </p>
@@ -272,7 +272,7 @@ export function SettingsPage() {
                             handleAddMemory();
                           }
                         }}
-                        placeholder="e.g. I am the developer and owner of Nova AI"
+                        placeholder="e.g. I am the developer and owner of Fixa"
                         disabled={addingMemory}
                       />
                       <Button
@@ -291,7 +291,7 @@ export function SettingsPage() {
                       <p className="text-sm text-destructive">{addError}</p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      You can also ask Nova to remember something directly in
+                      You can also ask Fixa to remember something directly in
                       chat — it will save it automatically.
                     </p>
                   </div>
@@ -318,7 +318,7 @@ export function SettingsPage() {
                       <div className="rounded-lg border border-dashed border-border p-6 text-center">
                         <Brain className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" />
                         <p className="text-sm text-muted-foreground">
-                          No memories yet. Add one above or ask Nova to
+                          No memories yet. Add one above or ask Fixa to
                           remember something in chat.
                         </p>
                       </div>

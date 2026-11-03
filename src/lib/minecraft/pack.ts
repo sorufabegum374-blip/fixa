@@ -26,7 +26,7 @@ export function finalizePack(files: PackFile[], version: [number, number, number
     if (typeof m !== 'object' || !m) m = {};
     const isRP = /(^|\/)RP\//i.test(f.path) || (m.modules ?? []).some((x: any) => x?.type === 'resources');
     m.format_version = 2;
-    m.header = { ...(m.header ?? {}), name: m.header?.name ?? 'Nova Pack', description: m.header?.description ?? '', uuid: uuid(), version: [1, 0, 0], min_engine_version: version };
+    m.header = { ...(m.header ?? {}), name: m.header?.name ?? 'Fixa Pack', description: m.header?.description ?? '', uuid: uuid(), version: [1, 0, 0], min_engine_version: version };
     const mods = Array.isArray(m.modules) && m.modules.length ? m.modules : [{ type: isRP ? 'resources' : 'data' }];
     m.modules = mods.map((x: any) => ({ ...x, type: x?.type ?? (isRP ? 'resources' : 'data'), uuid: uuid(), version: [1, 0, 0] }));
     return { file: f, m, isRP };

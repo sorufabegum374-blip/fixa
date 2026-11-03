@@ -113,8 +113,8 @@ export function AuthForm({ mode, redirectTo }: AuthFormProps) {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {isSignup
-            ? 'Start your journey with Nova AI in seconds.'
-            : 'Sign in to continue to your Nova AI workspace.'}
+            ? 'Start your journey with Fixa in seconds.'
+            : 'Sign in to continue to your Fixa workspace.'}
         </p>
       </div>
 
