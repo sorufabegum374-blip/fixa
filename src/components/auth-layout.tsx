@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { Logo } from '@/components/nova-logo';
+import orb from '@/assets/fixa-glass-orb.jpg';
 
 export function AuthLayout({
   children,
@@ -11,15 +12,14 @@ export function AuthLayout({
     <div className="relative flex min-h-[100dvh] flex-col">
       {/* Ambient glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 right-0 h-96 w-96 rounded-full bg-primary/20 blur-[120px]" />
-        <div className="absolute bottom-0 -left-20 h-80 w-80 rounded-full bg-accent/15 blur-[120px]" />
+        <img src={orb} alt="" width={1536} height={1536} className="absolute -right-40 -top-40 h-[42rem] w-[42rem] animate-float object-contain opacity-40 mix-blend-screen" />
       </div>
 
       <div className="relative flex flex-1 flex-col">
         <header className="flex items-center justify-between px-6 py-5">
-          <Link to="/chat" className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
             <ArrowLeft className="h-4 w-4" />
-            Back to app
+            Back to home
           </Link>
           <Logo size="sm" />
         </header>

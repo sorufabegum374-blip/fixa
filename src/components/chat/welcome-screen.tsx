@@ -23,10 +23,10 @@ export function WelcomeScreen({ onPickPrompt }: WelcomeScreenProps) {
     <div className="flex h-full flex-col items-center justify-center px-4 py-10 animate-fade-in">
       <div className="mb-6 flex flex-col items-center text-center">
         <Logo size="xl" withText={false} className="mb-5" />
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          <span className="nova-gradient-text">Fixa</span>
+        <h1 className="font-display text-5xl tracking-tight sm:text-6xl">
+          Hello, I'm <span className="rgb-text italic">Fixa.</span>
         </h1>
-        <p className="mt-3 max-w-md text-balance text-muted-foreground">
+        <p className="mt-4 max-w-md text-balance text-muted-foreground">
           Your intelligent companion for ideas, writing, code, and creativity.
           How can I help you today?
         </p>
@@ -40,11 +40,11 @@ export function WelcomeScreen({ onPickPrompt }: WelcomeScreenProps) {
               key={s.id}
               onClick={() => onPickPrompt(s.prompt)}
               className={cn(
-                'group flex items-start gap-3 rounded-xl border border-border bg-card/60 p-4 text-left transition-all',
-                'hover:border-primary/40 hover:bg-card hover:nova-glow-sm'
+                'liquid-glass group flex items-start gap-3 rounded-2xl p-4 text-left transition-all duration-300',
+                'hover:-translate-y-0.5 hover:bg-secondary'
               )}
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/20">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-foreground transition-colors group-hover:bg-glass-strong">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
