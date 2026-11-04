@@ -38,6 +38,7 @@ const navItems = [
   { label: 'Minecraft Bedrock', icon: BookOpen, href: '/minecraft' },
   { label: 'Pack Creator', icon: Package, href: '/pack-creator' },
   { label: 'Bedrock Tools', icon: Wrench, href: '/bedrock-tools' },
+  { label: 'API Slots', icon: Package, href: '/api-slots' },
   { label: 'Settings', icon: Settings, href: '/settings' },
 ];
 
