@@ -172,7 +172,9 @@ export async function chat(body: ChatBody, db: UserDb, retrievalContext?: string
   const { tools, runTool } = await chatTools();
   const cancellation = new AbortController();
   const requestSignal = signal ? AbortSignal.any([signal, cancellation.signal]) : cancellation.signal;
-  const base = { selected: body.model, messages, needsVision: Boolean(body.image), tools, runTool, signal: requestSignal };
+  const { data: slotRows } = await db.from("api_slots").select("slot_key, api_key").in("slot_key", ["openai", "anthropic", "gemini", "groq", "openrouter"]);
+  const userKeys = Object.fromEntries((slotRows ?? []).filter((r) => r.api_key).map((r) => [r.slot_key, r.api_key]));
+  const base = { userKeys, selected: body.model, messages, needsVision: Boolean(body.image), tools, runTool, signal: requestSignal };
 
   if (!body.stream) {
     try {

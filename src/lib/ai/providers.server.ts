@@ -33,9 +33,11 @@ export class ProviderError extends Error {
   constructor(message: string, public status: number, public retryable: boolean) { super(message); }
 }
 
-function headersFor(m: ModelInfo): Record<string, string> {
-  const p = PROVIDERS[m.provider];
-  const key = process.env[p.secret] ?? "";
+export type UserKeys = Partial<Record<ProviderId, string>>;
+const keyFor = (m: ModelInfo, keys?: UserKeys) => keys?.[m.provider] || process.env[PROVIDERS[m.provider].secret] || "";
+
+function headersFor(m: ModelInfo, keys?: UserKeys): Record<string, string> {
+  const key = keyFor(m, keys);
   const h: Record<string, string> = { "Content-Type": "application/json", Authorization: `Bearer ${key}` };
   if (m.provider === "openrouter") { h["HTTP-Referer"] = "https://nova-ai.app"; h["X-Title"] = "Fixa"; }
   return h;
@@ -53,7 +55,7 @@ function gatewayFailure(e: unknown): ProviderError {
 }
 
 /** One streamed Claude reply via the Messages API (built-in gateway or your own Anthropic key). */
-async function streamClaude(m: ModelInfo, messages: Msg[], tools: unknown[] | undefined, onText: (t: string) => void, signal?: AbortSignal) {
+async function streamClaude(m: ModelInfo, messages: Msg[], tools: unknown[] | undefined, onText: (t: string) => void, signal?: AbortSignal, keys?: UserKeys) {
   const { system, messages: msgs } = toAnthropic(messages);
   const claudeTools = tools && m.tools ? toAnthropicTools(tools) : [];
   const state = newStreamState();
@@ -73,7 +75,7 @@ async function streamClaude(m: ModelInfo, messages: Msg[], tools: unknown[] | un
   const res = await fetch(`${PROVIDERS[m.provider].baseURL}/messages`, {
     method: "POST",
     signal: signal ?? null,
-    headers: { "Content-Type": "application/json", "x-api-key": process.env[PROVIDERS[m.provider].secret] ?? "", "anthropic-version": "2023-06-01" },
+    headers: { "Content-Type": "application/json", "x-api-key": keyFor(m, keys), "anthropic-version": "2023-06-01" },
     body: JSON.stringify({ model: m.model, max_tokens: CLAUDE_MAX_TOKENS, stream: true, ...(system ? { system } : {}), messages: msgs, ...(claudeTools.length ? { tools: claudeTools } : {}) }),
   });
   if (!res.ok || !res.body) {
@@ -109,11 +111,11 @@ async function streamClaude(m: ModelInfo, messages: Msg[], tools: unknown[] | un
 }
 
 /** One streamed completion. Emits text deltas; returns final text + tool calls. */
-async function streamOnce(m: ModelInfo, messages: Msg[], tools: unknown[] | undefined, onText: (t: string) => void, signal?: AbortSignal) {
-  if (usesMessagesApi(m)) return streamClaude(m, messages, tools, onText, signal);
+async function streamOnce(m: ModelInfo, messages: Msg[], tools: unknown[] | undefined, onText: (t: string) => void, signal?: AbortSignal, keys?: UserKeys) {
+  if (usesMessagesApi(m)) return streamClaude(m, messages, tools, onText, signal, keys);
   const res = await fetch(`${PROVIDERS[m.provider].baseURL}/chat/completions`, {
     method: "POST",
-    headers: headersFor(m),
+    headers: headersFor(m, keys),
     signal: signal ?? null,
     body: JSON.stringify({ model: m.model, messages, stream: true, ...(tools && m.tools ? { tools } : {}) }),
   });
@@ -171,11 +173,13 @@ export interface RunOptions {
   onText: (t: string) => void;
   onModel: (m: ModelInfo, note?: string) => void;
   signal?: AbortSignal;
+  /** The user's own keys from API Slots; override server secrets for that provider. */
+  userKeys?: UserKeys;
 }
 
 /** Runs the tool loop on the first working model, falling back on quota/provider failure. */
 export async function runChat(o: RunOptions): Promise<{ text: string; model: ModelInfo }> {
-  const chain = fallbackChain(o.selected, configuredProviders(), o.needsVision, coolingDown());
+  const chain = fallbackChain(o.selected, new Set([...configuredProviders(), ...(Object.keys(o.userKeys ?? {}) as ProviderId[])]), o.needsVision, coolingDown());
   if (!chain.length) {
     throw new ProviderError(
       o.needsVision
@@ -190,7 +194,7 @@ export async function runChat(o: RunOptions): Promise<{ text: string; model: Mod
     try {
       const convo = [...o.messages];
       for (let round = 0; round < 4; round++) {
-        const { text, calls } = await streamOnce(m, convo, round < 3 ? o.tools : undefined, (t) => { produced = true; o.onText(t); }, o.signal);
+        const { text, calls } = await streamOnce(m, convo, round < 3 ? o.tools : undefined, (t) => { produced = true; o.onText(t); }, o.signal, o.userKeys);
         if (!calls.length || !o.runTool) return { text, model: m };
         convo.push({ role: "assistant", content: text || null, tool_calls: calls });
         for (const c of calls) {
