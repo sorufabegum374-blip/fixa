@@ -10,7 +10,9 @@ export const Route = createFileRoute("/api/models")({
         const auth = await requireUser(request);
         if (auth instanceof Response) return auth;
         const { configuredProviders, coolingDown } = await import("@/lib/ai/providers.server");
-        const ready = configuredProviders();
+        const ready: Set<string> = configuredProviders();
+        const { data: slots } = await auth.db.from("api_slots").select("slot_key, api_key");
+        for (const s of slots ?? []) if (s.api_key && s.slot_key in PROVIDERS) ready.add(s.slot_key);
         const cool = coolingDown();
         return Response.json({
           providers: Object.values(PROVIDERS).map((p) => ({ id: p.id, label: p.label, free: p.free, limits: p.limits, signupUrl: p.signupUrl, secret: p.secret, configured: ready.has(p.id) })),
