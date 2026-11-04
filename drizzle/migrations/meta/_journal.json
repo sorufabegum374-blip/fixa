@@ -8,6 +8,13 @@
       "when": 1793630307392,
       "tag": "0000_nova_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793763140475,
+      "tag": "0001_migration",
+      "breakpoints": true
     }
   ]
 }
