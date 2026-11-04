@@ -43,7 +43,7 @@ function ApiSlotsPage() {
       .from("api_slots")
       .upsert({ user_id: u.user!.id, slot_key: key, api_key: value, updated_at: new Date().toISOString() }, { onConflict: "user_id,slot_key" });
     setBusy(null);
-    if (error) return toast.error("Could not save key");
+    if (error) { toast.error("Could not save key"); return; }
     setSaved((s) => ({ ...s, [key]: value }));
     setDrafts((d) => ({ ...d, [key]: "" }));
     toast.success("Key saved");
@@ -53,7 +53,7 @@ function ApiSlotsPage() {
     setBusy(key);
     const { error } = await supabase.from("api_slots").delete().eq("slot_key", key);
     setBusy(null);
-    if (error) return toast.error("Could not remove key");
+    if (error) { toast.error("Could not remove key"); return; }
     setSaved((s) => {
       const n = { ...s };
       delete n[key];
