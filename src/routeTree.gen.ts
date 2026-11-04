@@ -15,6 +15,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as AuthenticatedApiSlotsRouteImport } from './routes/_authenticated/api-slots'
 import { Route as AuthenticatedBedrockToolsRouteImport } from './routes/_authenticated/bedrock-tools'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedImageGeneratorRouteImport } from './routes/_authenticated/image-generator'
@@ -60,6 +61,11 @@ const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedApiSlotsRoute = AuthenticatedApiSlotsRouteImport.update({
+  id: '/api-slots',
+  path: '/api-slots',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBedrockToolsRoute =
   AuthenticatedBedrockToolsRouteImport.update({
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/api-slots': typeof AuthenticatedApiSlotsRoute
   '/bedrock-tools': typeof AuthenticatedBedrockToolsRoute
   '/chat': typeof AuthenticatedChatRoute
   '/image-generator': typeof AuthenticatedImageGeneratorRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/api-slots': typeof AuthenticatedApiSlotsRoute
   '/bedrock-tools': typeof AuthenticatedBedrockToolsRoute
   '/chat': typeof AuthenticatedChatRoute
   '/image-generator': typeof AuthenticatedImageGeneratorRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/_authenticated/api-slots': typeof AuthenticatedApiSlotsRoute
   '/_authenticated/bedrock-tools': typeof AuthenticatedBedrockToolsRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/image-generator': typeof AuthenticatedImageGeneratorRoute
@@ -224,6 +233,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/api-slots'
     | '/bedrock-tools'
     | '/chat'
     | '/image-generator'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/api-slots'
     | '/bedrock-tools'
     | '/chat'
     | '/image-generator'
@@ -271,6 +282,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/_authenticated/api-slots'
     | '/_authenticated/bedrock-tools'
     | '/_authenticated/chat'
     | '/_authenticated/image-generator'
@@ -348,6 +360,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/api-slots': {
+      id: '/_authenticated/api-slots'
+      path: '/api-slots'
+      fullPath: '/api-slots'
+      preLoaderRoute: typeof AuthenticatedApiSlotsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bedrock-tools': {
       id: '/_authenticated/bedrock-tools'
@@ -465,6 +484,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedApiSlotsRoute: typeof AuthenticatedApiSlotsRoute
   AuthenticatedBedrockToolsRoute: typeof AuthenticatedBedrockToolsRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedImageGeneratorRoute: typeof AuthenticatedImageGeneratorRoute
@@ -476,6 +496,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedApiSlotsRoute: AuthenticatedApiSlotsRoute,
   AuthenticatedBedrockToolsRoute: AuthenticatedBedrockToolsRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedImageGeneratorRoute: AuthenticatedImageGeneratorRoute,
