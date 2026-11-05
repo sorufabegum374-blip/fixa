@@ -24,6 +24,7 @@ import { Route as AuthenticatedPackCreatorRouteImport } from './routes/_authenti
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedToolsRouteImport } from './routes/_authenticated/tools'
 import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated/voice'
+import { Route as ApiAudioRouteImport } from './routes/api/audio'
 import { Route as ApiBedrockToolRouteImport } from './routes/api/bedrock-tool'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiFreeToolsRouteImport } from './routes/api/free-tools'
@@ -110,6 +111,11 @@ const AuthenticatedVoiceRoute = AuthenticatedVoiceRouteImport.update({
   path: '/voice',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiAudioRoute = ApiAudioRouteImport.update({
+  id: '/api/audio',
+  path: '/api/audio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBedrockToolRoute = ApiBedrockToolRouteImport.update({
   id: '/api/bedrock-tool',
   path: '/api/bedrock-tool',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/tools': typeof AuthenticatedToolsRoute
   '/voice': typeof AuthenticatedVoiceRoute
+  '/api/audio': typeof ApiAudioRoute
   '/api/bedrock-tool': typeof ApiBedrockToolRoute
   '/api/chat': typeof ApiChatRoute
   '/api/free-tools': typeof ApiFreeToolsRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/tools': typeof AuthenticatedToolsRoute
   '/voice': typeof AuthenticatedVoiceRoute
+  '/api/audio': typeof ApiAudioRoute
   '/api/bedrock-tool': typeof ApiBedrockToolRoute
   '/api/chat': typeof ApiChatRoute
   '/api/free-tools': typeof ApiFreeToolsRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/tools': typeof AuthenticatedToolsRoute
   '/_authenticated/voice': typeof AuthenticatedVoiceRoute
+  '/api/audio': typeof ApiAudioRoute
   '/api/bedrock-tool': typeof ApiBedrockToolRoute
   '/api/chat': typeof ApiChatRoute
   '/api/free-tools': typeof ApiFreeToolsRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tools'
     | '/voice'
+    | '/api/audio'
     | '/api/bedrock-tool'
     | '/api/chat'
     | '/api/free-tools'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tools'
     | '/voice'
+    | '/api/audio'
     | '/api/bedrock-tool'
     | '/api/chat'
     | '/api/free-tools'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/tools'
     | '/_authenticated/voice'
+    | '/api/audio'
     | '/api/bedrock-tool'
     | '/api/chat'
     | '/api/free-tools'
@@ -308,6 +320,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
+  ApiAudioRoute: typeof ApiAudioRoute
   ApiBedrockToolRoute: typeof ApiBedrockToolRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiFreeToolsRoute: typeof ApiFreeToolsRoute
@@ -424,6 +437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVoiceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/audio': {
+      id: '/api/audio'
+      path: '/api/audio'
+      fullPath: '/api/audio'
+      preLoaderRoute: typeof ApiAudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/bedrock-tool': {
       id: '/api/bedrock-tool'
       path: '/api/bedrock-tool'
@@ -529,6 +549,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
+  ApiAudioRoute: ApiAudioRoute,
   ApiBedrockToolRoute: ApiBedrockToolRoute,
   ApiChatRoute: ApiChatRoute,
   ApiFreeToolsRoute: ApiFreeToolsRoute,
