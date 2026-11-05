@@ -16,6 +16,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthenticatedApiSlotsRouteImport } from './routes/_authenticated/api-slots'
+import { Route as AuthenticatedAudioGeneratorRouteImport } from './routes/_authenticated/audio-generator'
 import { Route as AuthenticatedBedrockToolsRouteImport } from './routes/_authenticated/bedrock-tools'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedImageGeneratorRouteImport } from './routes/_authenticated/image-generator'
@@ -23,7 +24,9 @@ import { Route as AuthenticatedMinecraftRouteImport } from './routes/_authentica
 import { Route as AuthenticatedPackCreatorRouteImport } from './routes/_authenticated/pack-creator'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedToolsRouteImport } from './routes/_authenticated/tools'
+import { Route as AuthenticatedVideoGeneratorRouteImport } from './routes/_authenticated/video-generator'
 import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated/voice'
+import { Route as ApiAudioRouteImport } from './routes/api/audio'
 import { Route as ApiBedrockToolRouteImport } from './routes/api/bedrock-tool'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiFreeToolsRouteImport } from './routes/api/free-tools'
@@ -31,6 +34,7 @@ import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiMemoriesRouteImport } from './routes/api/memories'
 import { Route as ApiModelsRouteImport } from './routes/api/models'
 import { Route as ApiPackRouteImport } from './routes/api/pack'
+import { Route as ApiVideoRouteImport } from './routes/api/video'
 import { Route as ApiMemoriesIdRouteImport } from './routes/api/memories.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -67,6 +71,12 @@ const AuthenticatedApiSlotsRoute = AuthenticatedApiSlotsRouteImport.update({
   path: '/api-slots',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAudioGeneratorRoute =
+  AuthenticatedAudioGeneratorRouteImport.update({
+    id: '/audio-generator',
+    path: '/audio-generator',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBedrockToolsRoute =
   AuthenticatedBedrockToolsRouteImport.update({
     id: '/bedrock-tools',
@@ -105,10 +115,21 @@ const AuthenticatedToolsRoute = AuthenticatedToolsRouteImport.update({
   path: '/tools',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVideoGeneratorRoute =
+  AuthenticatedVideoGeneratorRouteImport.update({
+    id: '/video-generator',
+    path: '/video-generator',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVoiceRoute = AuthenticatedVoiceRouteImport.update({
   id: '/voice',
   path: '/voice',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiAudioRoute = ApiAudioRouteImport.update({
+  id: '/api/audio',
+  path: '/api/audio',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiBedrockToolRoute = ApiBedrockToolRouteImport.update({
   id: '/api/bedrock-tool',
@@ -145,6 +166,11 @@ const ApiPackRoute = ApiPackRouteImport.update({
   path: '/api/pack',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVideoRoute = ApiVideoRouteImport.update({
+  id: '/api/video',
+  path: '/api/video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMemoriesIdRoute = ApiMemoriesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -158,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/api-slots': typeof AuthenticatedApiSlotsRoute
+  '/audio-generator': typeof AuthenticatedAudioGeneratorRoute
   '/bedrock-tools': typeof AuthenticatedBedrockToolsRoute
   '/chat': typeof AuthenticatedChatRoute
   '/image-generator': typeof AuthenticatedImageGeneratorRoute
@@ -165,7 +192,9 @@ export interface FileRoutesByFullPath {
   '/pack-creator': typeof AuthenticatedPackCreatorRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/tools': typeof AuthenticatedToolsRoute
+  '/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/voice': typeof AuthenticatedVoiceRoute
+  '/api/audio': typeof ApiAudioRoute
   '/api/bedrock-tool': typeof ApiBedrockToolRoute
   '/api/chat': typeof ApiChatRoute
   '/api/free-tools': typeof ApiFreeToolsRoute
@@ -173,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/api/memories': typeof ApiMemoriesRouteWithChildren
   '/api/models': typeof ApiModelsRoute
   '/api/pack': typeof ApiPackRoute
+  '/api/video': typeof ApiVideoRoute
   '/api/memories/$id': typeof ApiMemoriesIdRoute
 }
 export interface FileRoutesByTo {
@@ -182,6 +212,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/api-slots': typeof AuthenticatedApiSlotsRoute
+  '/audio-generator': typeof AuthenticatedAudioGeneratorRoute
   '/bedrock-tools': typeof AuthenticatedBedrockToolsRoute
   '/chat': typeof AuthenticatedChatRoute
   '/image-generator': typeof AuthenticatedImageGeneratorRoute
@@ -189,7 +220,9 @@ export interface FileRoutesByTo {
   '/pack-creator': typeof AuthenticatedPackCreatorRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/tools': typeof AuthenticatedToolsRoute
+  '/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/voice': typeof AuthenticatedVoiceRoute
+  '/api/audio': typeof ApiAudioRoute
   '/api/bedrock-tool': typeof ApiBedrockToolRoute
   '/api/chat': typeof ApiChatRoute
   '/api/free-tools': typeof ApiFreeToolsRoute
@@ -197,6 +230,7 @@ export interface FileRoutesByTo {
   '/api/memories': typeof ApiMemoriesRouteWithChildren
   '/api/models': typeof ApiModelsRoute
   '/api/pack': typeof ApiPackRoute
+  '/api/video': typeof ApiVideoRoute
   '/api/memories/$id': typeof ApiMemoriesIdRoute
 }
 export interface FileRoutesById {
@@ -208,6 +242,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_authenticated/api-slots': typeof AuthenticatedApiSlotsRoute
+  '/_authenticated/audio-generator': typeof AuthenticatedAudioGeneratorRoute
   '/_authenticated/bedrock-tools': typeof AuthenticatedBedrockToolsRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/image-generator': typeof AuthenticatedImageGeneratorRoute
@@ -215,7 +250,9 @@ export interface FileRoutesById {
   '/_authenticated/pack-creator': typeof AuthenticatedPackCreatorRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/tools': typeof AuthenticatedToolsRoute
+  '/_authenticated/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/_authenticated/voice': typeof AuthenticatedVoiceRoute
+  '/api/audio': typeof ApiAudioRoute
   '/api/bedrock-tool': typeof ApiBedrockToolRoute
   '/api/chat': typeof ApiChatRoute
   '/api/free-tools': typeof ApiFreeToolsRoute
@@ -223,6 +260,7 @@ export interface FileRoutesById {
   '/api/memories': typeof ApiMemoriesRouteWithChildren
   '/api/models': typeof ApiModelsRoute
   '/api/pack': typeof ApiPackRoute
+  '/api/video': typeof ApiVideoRoute
   '/api/memories/$id': typeof ApiMemoriesIdRoute
 }
 export interface FileRouteTypes {
@@ -234,6 +272,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/api-slots'
+    | '/audio-generator'
     | '/bedrock-tools'
     | '/chat'
     | '/image-generator'
@@ -241,7 +280,9 @@ export interface FileRouteTypes {
     | '/pack-creator'
     | '/settings'
     | '/tools'
+    | '/video-generator'
     | '/voice'
+    | '/api/audio'
     | '/api/bedrock-tool'
     | '/api/chat'
     | '/api/free-tools'
@@ -249,6 +290,7 @@ export interface FileRouteTypes {
     | '/api/memories'
     | '/api/models'
     | '/api/pack'
+    | '/api/video'
     | '/api/memories/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -258,6 +300,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/api-slots'
+    | '/audio-generator'
     | '/bedrock-tools'
     | '/chat'
     | '/image-generator'
@@ -265,7 +308,9 @@ export interface FileRouteTypes {
     | '/pack-creator'
     | '/settings'
     | '/tools'
+    | '/video-generator'
     | '/voice'
+    | '/api/audio'
     | '/api/bedrock-tool'
     | '/api/chat'
     | '/api/free-tools'
@@ -273,6 +318,7 @@ export interface FileRouteTypes {
     | '/api/memories'
     | '/api/models'
     | '/api/pack'
+    | '/api/video'
     | '/api/memories/$id'
   id:
     | '__root__'
@@ -283,6 +329,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_authenticated/api-slots'
+    | '/_authenticated/audio-generator'
     | '/_authenticated/bedrock-tools'
     | '/_authenticated/chat'
     | '/_authenticated/image-generator'
@@ -290,7 +337,9 @@ export interface FileRouteTypes {
     | '/_authenticated/pack-creator'
     | '/_authenticated/settings'
     | '/_authenticated/tools'
+    | '/_authenticated/video-generator'
     | '/_authenticated/voice'
+    | '/api/audio'
     | '/api/bedrock-tool'
     | '/api/chat'
     | '/api/free-tools'
@@ -298,6 +347,7 @@ export interface FileRouteTypes {
     | '/api/memories'
     | '/api/models'
     | '/api/pack'
+    | '/api/video'
     | '/api/memories/$id'
   fileRoutesById: FileRoutesById
 }
@@ -308,6 +358,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
+  ApiAudioRoute: typeof ApiAudioRoute
   ApiBedrockToolRoute: typeof ApiBedrockToolRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiFreeToolsRoute: typeof ApiFreeToolsRoute
@@ -315,6 +366,7 @@ export interface RootRouteChildren {
   ApiMemoriesRoute: typeof ApiMemoriesRouteWithChildren
   ApiModelsRoute: typeof ApiModelsRoute
   ApiPackRoute: typeof ApiPackRoute
+  ApiVideoRoute: typeof ApiVideoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -368,6 +420,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedApiSlotsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/audio-generator': {
+      id: '/_authenticated/audio-generator'
+      path: '/audio-generator'
+      fullPath: '/audio-generator'
+      preLoaderRoute: typeof AuthenticatedAudioGeneratorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/bedrock-tools': {
       id: '/_authenticated/bedrock-tools'
       path: '/bedrock-tools'
@@ -417,12 +476,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedToolsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/video-generator': {
+      id: '/_authenticated/video-generator'
+      path: '/video-generator'
+      fullPath: '/video-generator'
+      preLoaderRoute: typeof AuthenticatedVideoGeneratorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/voice': {
       id: '/_authenticated/voice'
       path: '/voice'
       fullPath: '/voice'
       preLoaderRoute: typeof AuthenticatedVoiceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/audio': {
+      id: '/api/audio'
+      path: '/api/audio'
+      fullPath: '/api/audio'
+      preLoaderRoute: typeof ApiAudioRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/bedrock-tool': {
       id: '/api/bedrock-tool'
@@ -473,6 +546,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/video': {
+      id: '/api/video'
+      path: '/api/video'
+      fullPath: '/api/video'
+      preLoaderRoute: typeof ApiVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/memories/$id': {
       id: '/api/memories/$id'
       path: '/$id'
@@ -485,6 +565,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedApiSlotsRoute: typeof AuthenticatedApiSlotsRoute
+  AuthenticatedAudioGeneratorRoute: typeof AuthenticatedAudioGeneratorRoute
   AuthenticatedBedrockToolsRoute: typeof AuthenticatedBedrockToolsRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedImageGeneratorRoute: typeof AuthenticatedImageGeneratorRoute
@@ -492,11 +573,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPackCreatorRoute: typeof AuthenticatedPackCreatorRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedToolsRoute: typeof AuthenticatedToolsRoute
+  AuthenticatedVideoGeneratorRoute: typeof AuthenticatedVideoGeneratorRoute
   AuthenticatedVoiceRoute: typeof AuthenticatedVoiceRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedApiSlotsRoute: AuthenticatedApiSlotsRoute,
+  AuthenticatedAudioGeneratorRoute: AuthenticatedAudioGeneratorRoute,
   AuthenticatedBedrockToolsRoute: AuthenticatedBedrockToolsRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedImageGeneratorRoute: AuthenticatedImageGeneratorRoute,
@@ -504,6 +587,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPackCreatorRoute: AuthenticatedPackCreatorRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedToolsRoute: AuthenticatedToolsRoute,
+  AuthenticatedVideoGeneratorRoute: AuthenticatedVideoGeneratorRoute,
   AuthenticatedVoiceRoute: AuthenticatedVoiceRoute,
 }
 
@@ -529,6 +613,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
+  ApiAudioRoute: ApiAudioRoute,
   ApiBedrockToolRoute: ApiBedrockToolRoute,
   ApiChatRoute: ApiChatRoute,
   ApiFreeToolsRoute: ApiFreeToolsRoute,
@@ -536,6 +621,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMemoriesRoute: ApiMemoriesRouteWithChildren,
   ApiModelsRoute: ApiModelsRoute,
   ApiPackRoute: ApiPackRoute,
+  ApiVideoRoute: ApiVideoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

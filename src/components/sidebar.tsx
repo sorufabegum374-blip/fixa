@@ -14,6 +14,8 @@ import {
   Trash2,
   BookOpen,
   Mic,
+  Film,
+  AudioLines,
   Package,
   LogOut,
 } from 'lucide-react';
@@ -34,6 +36,8 @@ const navItems = [
   { label: 'New Chat', icon: Plus, href: '/chat', action: 'new' as const },
   { label: 'Voice Chat', icon: Mic, href: '/voice' },
   { label: 'Image Generator', icon: ImageIcon, href: '/image-generator' },
+  { label: 'Video Generator', icon: Film, href: '/video-generator' },
+  { label: 'Audio Generator', icon: AudioLines, href: '/audio-generator' },
   { label: 'AI Tools', icon: Wrench, href: '/tools' },
   { label: 'Minecraft Bedrock', icon: BookOpen, href: '/minecraft' },
   { label: 'Pack Creator', icon: Package, href: '/pack-creator' },

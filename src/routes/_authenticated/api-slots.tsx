@@ -39,9 +39,10 @@ function ApiSlotsPage() {
     if (!value) return;
     setBusy(key);
     const { data: u } = await supabase.auth.getUser();
+    if (!u.user) { setBusy(null); toast.error('Please sign in again'); return; }
     const { error } = await supabase
       .from("api_slots")
-      .upsert({ user_id: u.user!.id, slot_key: key, api_key: value, updated_at: new Date().toISOString() }, { onConflict: "user_id,slot_key" });
+      .upsert({ user_id: u.user.id, slot_key: key, api_key: value, updated_at: new Date().toISOString() }, { onConflict: "user_id,slot_key" });
     setBusy(null);
     if (error) { toast.error("Could not save key"); return; }
     setSaved((s) => ({ ...s, [key]: value }));
@@ -72,7 +73,7 @@ function ApiSlotsPage() {
         API <span className="rgb-text italic">Slots</span>
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        {filled} of {API_SLOTS.length} connected. Keys are private to your account. Built-in models keep working without any key.
+        {filled} of {API_SLOTS.length} keys saved. Keys are private to your account.
       </p>
 
       {SLOT_CATEGORIES.map((cat) => (
@@ -93,6 +94,8 @@ function ApiSlotsPage() {
                     </a>
                   </div>
                   {has && <p className="mb-2 font-mono text-xs text-muted-foreground">{maskKey(has)}</p>}
+                  {slot.key === 'runway' && <Link to="/video-generator" className="mb-2 block text-sm text-primary">Open Video Generator</Link>}
+                  {slot.key === 'elevenlabs' && <Link to="/audio-generator" className="mb-2 block text-sm text-primary">Open Audio Generator</Link>}
                   <div className="flex gap-2">
                     <Input
                       type="password"
