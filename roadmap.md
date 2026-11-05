@@ -1,5 +1,10 @@
 # Minecraft knowledge system
 
+# Current media connections
+- [ ] Connect user-owned Runway slots to video generation and task status.
+- [ ] Connect user-owned ElevenLabs slots to speech generation and playback.
+- [ ] Verify authenticated media screens and provider handling; live generation requires saved valid keys.
+
 - [x] Review and approve the knowledge and live-research plan.
 - [x] Add structured, attributable Bedrock knowledge storage and version-aware search.
 - [x] Add secure live research of official documentation and Minecraft Wiki.
