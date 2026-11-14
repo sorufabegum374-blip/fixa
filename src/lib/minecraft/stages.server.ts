@@ -23,18 +23,18 @@ const textFiles = (v: unknown, allowed?: Set<string>, cap = 12): PackFile[] =>
 export async function runStage(body: any, ai: AiFn, model?: string) {
   const kind = body?.kind;
   if (!isKind(kind)) throw fail(400, 'Choose a pack type.');
-  const version = String(body.version ?? '').slice(0, 24), idea = String(body.idea ?? '').trim().slice(0, 1500), sys = systemPrompt(kind, version);
+  const version = String(body.version ?? '').slice(0, 24), idea = String(body.idea ?? '').trim().slice(0, 1500), sys = systemPrompt(kind, version), knowledge = typeof body.knowledge === "string" && body.knowledge.trim() ? body.knowledge.slice(0, 12_000) : undefined;
   switch (body.stage as Stage) {
     case 'plan': {
       if (!idea) throw fail(400, 'Describe your idea.');
-      const raw = parseJson(await ai({ response_format: fmt('plan', PLAN_SCHEMA), messages: [{ role: 'system', content: `${sys}\n\n${planPrompt(kind)}` }, { role: 'user', content: idea }] }, model));
+      const raw = parseJson(await ai({ response_format: fmt('plan', PLAN_SCHEMA), messages: [{ role: 'system', content: `${sys}\n\n${planPrompt(kind, knowledge)}` }, { role: 'user', content: idea }] }, model));
       return { plan: normalizePlan(raw, kind) };
     }
     case 'files': {
       const plan: Plan = normalizePlan(body.plan, kind), ok = new Set(plan.files.map((f) => f.path));
       const paths = (Array.isArray(body.paths) ? body.paths : []).map(String).filter((p: string) => ok.has(p)).slice(0, 6);
       if (!paths.length) throw fail(400, 'No planned files requested.');
-      const raw = parseJson(await ai({ response_format: fmt('files', FILES_SCHEMA), messages: [{ role: 'system', content: sys }, { role: 'user', content: `${filesPrompt(plan, paths)}\n\nUser idea: ${idea}` }] }, model));
+      const raw = parseJson(await ai({ response_format: fmt('files', FILES_SCHEMA), messages: [{ role: 'system', content: sys }, { role: 'user', content: `${filesPrompt(plan, paths, knowledge)}\n\nUser idea: ${idea}` }] }, model));
       const files = textFiles(raw.files, new Set(paths), 6).filter((f) => f.content.trim());
       return { files, missing: paths.filter((p: string) => !files.some((f) => f.path === p)) };
     }
