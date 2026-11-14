@@ -15,6 +15,13 @@
       "when": 1793763140475,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794670588340,
+      "tag": "0002_java_shader_kind",
+      "breakpoints": true
     }
   ]
 }

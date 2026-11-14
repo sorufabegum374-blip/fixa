@@ -16,6 +16,7 @@ import {
   Smartphone,
   Share2,
   Edit3,
+  Sparkles,
 } from 'lucide-react';
 import { AppShell } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
@@ -31,8 +32,13 @@ import { saveNewProject, saveNewVersion, type SavedProject } from '@/lib/minecra
 import { savedProjectsKey } from '@/components/saved-projects';
 import type { PackFile } from '@/lib/minecraft/pack';
 import { validatePack } from '@/lib/minecraft/validate';
+import { deepValidate } from '@/lib/minecraft/deep-validate';
 import { normalizeVersion } from '@/lib/minecraft/pack';
 import { autoRepairPack } from '@/lib/minecraft/repair';
+import { runPipeline, type Progress, type StageCall } from '@/lib/minecraft/orchestrate';
+import { applyCredit } from '@/lib/minecraft/credit';
+import { useKnowledge } from '@/lib/minecraft/knowledge/use-knowledge';
+import { KnowledgePanel } from '@/components/minecraft/knowledge-panel';
 import {
   evaluatePackQuality,
   type DeviceTestEvidence,
@@ -46,7 +52,7 @@ import { AndroidModal } from '@/components/minecraft/android-modal';
 import { CurseForgeModal } from '@/components/minecraft/curseforge-modal';
 import { FileEditor } from '@/components/minecraft/file-editor';
 
-type Kind = 'resource' | 'behavior' | 'addon' | 'shader' | 'script';
+type Kind = 'resource' | 'behavior' | 'addon' | 'shader' | 'script' | 'java';
 type Pack = { name: string; description: string; files: PackFile[] };
 
 const KINDS: { id: Kind; label: string; hint: string; icon: typeof Palette; example: string }[] = [
@@ -54,16 +60,19 @@ const KINDS: { id: Kind; label: string; hint: string; icon: typeof Palette; exam
   { id: 'behavior', label: 'Behavior pack', hint: 'Mobs, items, recipes', icon: FileCode, example: 'Add a crafting recipe for saddles and make zombies drop feathers' },
   { id: 'addon', label: 'Full add-on', hint: 'Blocks, items, mobs, armor', icon: Boxes, example: 'A friendly "Fixa Golem" mob that follows players and drops glowstone' },
   { id: 'script', label: 'Script API', hint: 'JavaScript gameplay', icon: Code2, example: 'Show a welcome form when a player joins and give them a starter kit' },
-  { id: 'shader', label: 'Shaders', hint: 'Fog, lighting, water', icon: Sun, example: 'Cinematic shaders with golden sunsets, misty fog and clear blue water' },
+  { id: 'java', label: 'Java shaders', hint: 'Iris / OptiFine GLSL', icon: Sparkles, example: 'Cinematic Java shaders: soft shadows, animated water, volumetric fog, bloom and golden-hour colour grading' },
+  { id: 'shader', label: 'Bedrock shaders', hint: 'Fog, lighting, water', icon: Sun, example: 'Cinematic shaders with golden sunsets, misty fog and clear blue water' },
 ];
 
 export function PackCreatorPage() {
   const [kind, setKind] = useState<Kind>('addon');
   const [idea, setIdea] = useState('');
+  const kb = useKnowledge();
   const [version, setVersion] = useState('1.26.60');
   const [packModelId, setPackModelId] = useState<string>(AUTO_MODEL);
   const [selectedTier, setSelectedTier] = useState<PerformanceTier>('Medium');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<Progress | null>(null);
   const [error, setError] = useState('');
   const [pack, setPack] = useState<Pack | null>(null);
   const [openFile, setOpenFile] = useState<string | null>(null);
@@ -83,7 +92,8 @@ export function PackCreatorPage() {
   // Static validation report
   const validationReport = useMemo(() => {
     if (!pack) return { errors: [], warnings: [] };
-    return validatePack(pack.files, normalizeVersion(version), kind);
+    const base = validatePack(pack.files, normalizeVersion(version), kind), deep = deepValidate(pack.files, kind);
+    return { errors: [...base.errors, ...deep.errors], warnings: [...base.warnings, ...deep.warnings] };
   }, [pack, version, kind]);
 
   // Quality evaluation
@@ -108,19 +118,26 @@ export function PackCreatorPage() {
     try {
       const { data: s } = await supabase.auth.getSession();
       if (!s.session) throw new Error('Please sign in to create packs.');
-      const res = await fetch('/api/pack', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.session.access_token}` },
-        body: JSON.stringify({ kind, idea, version, model: packModelId }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Pack generation failed.');
+      const token = s.session.access_token;
+      const call: StageCall = async (stage, payload) => {
+        const res = await fetch('/api/pack', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ ...payload, stage }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw Object.assign(new Error(data.error || 'Pack generation failed.'), { status: res.status });
+        return data;
+      };
+      const learned = kb.buildFor(kind, idea); // reference notes from imported packs (empty when none are relevant)
+      const data = await runPipeline({ kind, idea, version, model: packModelId, knowledge: learned.text || undefined, call, onProgress: setProgress });
       setPack(data.pack);
       setOpenFile(data.pack.files[0]?.path ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Pack generation failed.');
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   }
 
@@ -162,8 +179,9 @@ export function PackCreatorPage() {
 
   async function download() {
     if (!pack) return;
-    const blob = await buildArchive(pack.files, kind === 'addon');
-    const ext = kind === 'addon' ? 'mcaddon' : 'mcpack';
+    // The credit is re-applied here, so removing it in the editor does not stick.
+    const blob = await buildArchive(applyCredit(pack.files, { kind, name: pack.name }), kind === 'addon');
+    const ext = kind === 'java' ? 'zip' : kind === 'addon' ? 'mcaddon' : 'mcpack';
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -210,14 +228,14 @@ export function PackCreatorPage() {
           </header>
 
           <form onSubmit={generate} className="space-y-5">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
               {KINDS.map((k) => {
                 const Icon = k.icon;
                 return (
                   <button
                     type="button"
                     key={k.id}
-                    onClick={() => setKind(k.id)}
+                    onClick={() => { setKind(k.id); if ((k.id === 'java') !== (kind === 'java')) setVersion(k.id === 'java' ? '1.21.4' : '1.26.60'); }}
                     className={cn(
                       'rounded-2xl border p-4 text-left transition-all',
                       kind === k.id
@@ -241,14 +259,16 @@ export function PackCreatorPage() {
               aria-label="Pack idea"
             />
 
+            <KnowledgePanel kb={kb} />
+
             <div className="flex flex-wrap items-end justify-between gap-3">
               <label className="grid gap-2 text-xs font-medium">
-                Target Bedrock Version
+                {kind === 'java' ? 'Target Java Version' : 'Target Bedrock Version'}
                 <Input
                   value={version}
                   onChange={(e) => setVersion(e.target.value)}
                   className="w-40"
-                  placeholder="1.26.60"
+                  placeholder={kind === 'java' ? '1.21.4' : '1.26.60'}
                 />
               </label>
 
@@ -278,7 +298,7 @@ export function PackCreatorPage() {
                 className="nova-gradient nova-glow-sm hover:opacity-95"
               >
                 {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {busy ? 'Compiling Pack Architecture…' : 'Generate Pack'}
+                {busy ? (progress?.message ?? 'Compiling Pack Architecture…') : 'Generate Pack'}
               </Button>
             </div>
           </form>
@@ -357,7 +377,7 @@ export function PackCreatorPage() {
                     </Button>
 
                     <Button size="sm" onClick={download} className="gap-1.5 nova-gradient">
-                      <Download className="h-4 w-4" /> Download .{kind === 'addon' ? 'mcaddon' : 'mcpack'}
+                      <Download className="h-4 w-4" /> Download .{kind === 'java' ? 'zip' : kind === 'addon' ? 'mcaddon' : 'mcpack'}
                     </Button>
                   </div>
                 </div>

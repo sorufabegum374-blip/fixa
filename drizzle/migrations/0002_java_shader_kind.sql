@@ -1,0 +1,2 @@
+ALTER TABLE public.saved_projects DROP CONSTRAINT IF EXISTS saved_projects_kind_check;
+ALTER TABLE public.saved_projects ADD CONSTRAINT saved_projects_kind_check CHECK (kind IN ('resource','behavior','addon','shader','script','java'));

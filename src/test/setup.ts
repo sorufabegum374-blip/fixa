@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 
+if (typeof window !== "undefined") {
 Object.defineProperty(window, "scrollTo", {
   writable: true,
   value: () => {},
@@ -19,6 +20,8 @@ Object.defineProperty(window, "matchMedia", {
   }),
 });
 
+}
+
 // jsdom's Blob lacks text()/arrayBuffer(); polyfill via FileReader so archive and saved-project code can be tested.
 function readBlob(blob: Blob, as: "text" | "buffer") {
   return new Promise<any>((resolve, reject) => {
@@ -28,5 +31,5 @@ function readBlob(blob: Blob, as: "text" | "buffer") {
     if (as === "text") r.readAsText(blob); else r.readAsArrayBuffer(blob);
   });
 }
-if (!Blob.prototype.text) Blob.prototype.text = function () { return readBlob(this, "text"); };
-if (!Blob.prototype.arrayBuffer) Blob.prototype.arrayBuffer = function () { return readBlob(this, "buffer"); };
+if (typeof FileReader !== "undefined" && !Blob.prototype.text) Blob.prototype.text = function () { return readBlob(this, "text"); };
+if (typeof FileReader !== "undefined" && !Blob.prototype.arrayBuffer) Blob.prototype.arrayBuffer = function () { return readBlob(this, "buffer"); };

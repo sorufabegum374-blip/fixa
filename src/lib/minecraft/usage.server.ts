@@ -12,11 +12,27 @@ export async function authorize(request: Request, usage: 'pack' | 'tool', label:
   const { data } = await db.auth.getUser(token);
   if (!data.user) return Response.json({ error: 'Please sign in first.' }, { status: 401 });
   const since = new Date(Date.now() - 86400000).toISOString();
-  const kinds = usage === 'pack' ? ['resource', 'behavior', 'addon', 'shader', 'script'] : ['command', 'fix'];
+  const kinds = usage === 'pack' ? ['resource', 'behavior', 'addon', 'shader', 'script', 'java'] : ['command', 'fix'];
   const { count } = await db.from('pack_generations').select('id', { count: 'exact', head: true }).eq('user_id', data.user.id).in('kind', kinds).gte('created_at', since);
   const limit = LIMITS[usage]!;
   if ((count ?? 0) >= limit) return Response.json({ error: `Daily limit of ${limit} reached. Try again tomorrow.` }, { status: 429 });
   await db.from('pack_generations').insert({ user_id: data.user.id, kind: label });
+  return { userId: data.user.id };
+}
+
+/** Staged generation: signs the user in and caps follow-up stage calls (the pack itself is counted once, at the plan stage). */
+export const STAGE_LIMIT = 600;
+export async function stageGuard(request: Request) {
+  const token = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
+  const url = process.env['SUPABASE_URL'], anon = process.env['SUPABASE_PUBLISHABLE_KEY'];
+  if (!token || !url || !anon) return Response.json({ error: 'Please sign in first.' }, { status: 401 });
+  const db = createClient<Database>(url, anon, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}`, apikey: anon } } });
+  const { data } = await db.auth.getUser(token);
+  if (!data.user) return Response.json({ error: 'Please sign in first.' }, { status: 401 });
+  const since = new Date(Date.now() - 86400000).toISOString();
+  const { count } = await db.from('pack_generations').select('id', { count: 'exact', head: true }).eq('user_id', data.user.id).eq('kind', 'stage').gte('created_at', since);
+  if ((count ?? 0) >= STAGE_LIMIT) return Response.json({ error: 'Daily generation budget reached. Try again tomorrow.' }, { status: 429 });
+  await db.from('pack_generations').insert({ user_id: data.user.id, kind: 'stage' });
   return { userId: data.user.id };
 }
 

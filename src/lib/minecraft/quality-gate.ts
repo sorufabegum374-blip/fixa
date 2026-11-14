@@ -44,10 +44,10 @@ export function evaluatePackQuality(
 
   // Mandatory checks: every pack must contain at least one valid manifest.json
   const hasManifest = files.some(
-    (f) => f.path === 'manifest.json' || f.path.endsWith('/manifest.json')
+    (f) => f.path === 'manifest.json' || f.path.endsWith('/manifest.json') || f.path === 'pack.mcmeta'
   );
   if (!hasManifest) {
-    blockingReasons.push('Pack is missing manifest.json.');
+    blockingReasons.push('Pack is missing manifest.json (Bedrock) or pack.mcmeta (Java).');
   }
 
   // Any error in static validation blocks READY status
