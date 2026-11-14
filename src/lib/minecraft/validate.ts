@@ -1,5 +1,6 @@
 import { placeholderPng } from './png';
 import { compatibilityNotes, profile, type Ver } from './registry';
+import { validateJavaShader } from './java-shader';
 import type { PackFile } from './pack';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -42,6 +43,7 @@ export function pinScriptVersions(files: PackFile[], v: Ver) {
 }
 
 export function validatePack(files: PackFile[], v: Ver, kind = ''): Report {
+  if (kind === 'java') return validateJavaShader(files);
   const errors: string[] = [], warnings: string[] = [...compatibilityNotes(v, kind)];
   const paths = new Set(files.map((f) => f.path));
   for (const f of files) {

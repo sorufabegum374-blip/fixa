@@ -14,6 +14,8 @@ export function autoRepairPack(
 ): RepairResult {
   const fixedIssues: string[] = [];
   const normalizedVer = normalizeVersion(bedrockVersion);
+  // Java shader packs have no manifests/textures to rebuild: only the JSON clean-up below applies.
+  const java = kind === 'java';
 
   // 1. Sanitize JSON syntax errors where possible (e.g. trailing commas)
   const sanitized = files.map((f) => {
@@ -38,6 +40,7 @@ export function autoRepairPack(
   });
 
   // 2. Enforce UUIDs, versions and dependency relationships
+  if (java) return { repairedFiles: sanitized, fixedIssues, remainingReport: validatePack(sanitized, normalizedVer, kind) };
   const finalized = finalizePack(sanitized, normalizedVer);
   fixedIssues.push('Rebuilt manifests with synchronized UUIDs and min_engine_version.');
 

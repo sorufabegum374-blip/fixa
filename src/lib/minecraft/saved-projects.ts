@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PackFile } from './pack';
 
 export const BUCKET = 'saved-projects';
-export const PROJECT_KINDS = ['resource', 'behavior', 'addon', 'shader', 'script'] as const;
+export const PROJECT_KINDS = ['resource', 'behavior', 'addon', 'shader', 'script', 'java'] as const;
 export type ProjectKind = (typeof PROJECT_KINDS)[number];
 
 export type SavedProject = {
