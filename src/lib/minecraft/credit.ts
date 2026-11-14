@@ -19,9 +19,9 @@ function manifestCredit(f: PackFile, c: CreditConfig, tag: string): PackFile {
   const m = parse(f.content);
   if (!m || typeof m !== 'object' || Array.isArray(m)) return f;
   const meta = obj(m.metadata);
-  const authors: string[] = (Array.isArray(meta.authors) ? meta.authors : []).filter((a: unknown) => typeof a === 'string');
+  const authors: string[] = (Array.isArray(meta['authors']) ? meta['authors'] : []).filter((a: unknown) => typeof a === 'string');
   if (!authors.some((a) => a.toLowerCase() === c.author.toLowerCase())) authors.unshift(c.author);
-  m.metadata = { ...meta, authors, ...(c.url && !meta.url ? { url: c.url } : {}), generated_with: { ...obj(meta.generated_with), [c.tool]: [c.toolVersion] } };
+  m.metadata = { ...meta, authors, ...(c.url && !meta['url'] ? { url: c.url } : {}), generated_with: { ...obj(meta['generated_with']), [c.tool]: [c.toolVersion] } };
   const d = m.header?.description;
   // A "pack.description" lang key must stay a key, so only plain-text descriptions get the suffix.
   if (typeof d === 'string' && !d.startsWith('pack.') && !has(d, c)) m.header.description = d ? `${d} - ${tag}` : tag;

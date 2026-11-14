@@ -21,7 +21,7 @@ export interface KnowledgeEntry {
   kinds: SourceKind[];
   tags: string[];
   /** Where it came from, e.g. the world a pack was embedded in. */
-  origin?: string;
+  origin?: string | undefined;
   summary: string;
   /** File layout, packs, dependencies, capabilities and how the parts are wired together. */
   architecture: string[];

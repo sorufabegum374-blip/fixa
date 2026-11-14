@@ -193,7 +193,7 @@ function checkVibrant(files: PackFile[], errors: string[], warnings: string[]) {
   for (const f of vv) {
     if (!VV_JSON.test(f.path) || f.encoding) continue;
     const j = parse(f.content); if (!j || typeof j !== 'object') continue;
-    for (const v of Object.values(j)) { const id = obj(v).description?.identifier; if (typeof id === 'string') { defined.add(id); if (!ID.test(id)) warnings.push(`${f.path}: identifier "${id}" should look like namespace:name (lowercase).`); } }
+    for (const v of Object.values(j)) { const id = obj(v)['description']?.identifier; if (typeof id === 'string') { defined.add(id); if (!ID.test(id)) warnings.push(`${f.path}: identifier "${id}" should look like namespace:name (lowercase).`); } }
   }
   // Only compared when this pack defines identifiers at all, so an unfamiliar file layout never causes false alarms.
   if (defined.size) for (const f of files) {

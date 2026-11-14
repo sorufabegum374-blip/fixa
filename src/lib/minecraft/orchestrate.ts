@@ -11,7 +11,7 @@ import type { ImageJob } from './image-engine';
 
 export type StageCall = (stage: 'plan' | 'files' | 'fix' | 'images', payload: Record<string, unknown>) => Promise<any>;
 export interface Progress { phase: 'plan' | 'files' | 'fix' | 'images' | 'done'; done: number; total: number; message: string }
-export interface RunOptions { kind: Kind; idea: string; version: string; model?: string; /** Reference notes learned from imported packs (see knowledge/retrieve.ts). */ knowledge?: string; call: StageCall; onProgress?: (p: Progress) => void; sleep?: (ms: number) => Promise<void> }
+export interface RunOptions { kind: Kind; idea: string; version: string; model?: string; /** Reference notes learned from imported packs (see knowledge/retrieve.ts). */ knowledge?: string | undefined; call: StageCall; onProgress?: (p: Progress) => void; sleep?: (ms: number) => Promise<void> }
 export interface RunResult {
   pack: { name: string; description: string; files: PackFile[] };
   errors: string[]; warnings: string[]; placeholders: string[];

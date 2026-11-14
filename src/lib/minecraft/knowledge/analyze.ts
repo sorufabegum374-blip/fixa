@@ -85,13 +85,13 @@ const VV_REFS = ['atmosphere_identifier', 'color_grading_identifier', 'lighting_
 
 function descIdentifiers(j: any): string[] {
   const ids: string[] = [];
-  for (const v of Object.values(obj(j))) { const id = obj(v).description?.identifier; if (typeof id === 'string') ids.push(id); }
+  for (const v of Object.values(obj(j))) { const id = obj(v)['description']?.identifier; if (typeof id === 'string') ids.push(id); }
   return ids;
 }
 function componentsOf(j: any, key: string): string[] {
-  const root = obj(j[key]), out = Object.keys(obj(root.components));
-  for (const g of Object.values(obj(root.component_groups))) out.push(...Object.keys(obj(g)));
-  for (const b of Array.isArray(root.permutations) ? root.permutations : []) out.push(...Object.keys(obj(b?.components)));
+  const root = obj(j[key]), out = Object.keys(obj(root['components']));
+  for (const g of Object.values(obj(root['component_groups']))) out.push(...Object.keys(obj(g)));
+  for (const b of Array.isArray(root['permutations']) ? root['permutations'] : []) out.push(...Object.keys(obj(b?.components)));
   return out;
 }
 
@@ -107,9 +107,9 @@ function bedrockEntry(group: Pack[], title: string, origin: string | undefined, 
   // packs, versions, capabilities, dependencies
   for (const p of group) {
     const h = obj(p.manifest.header), mods = (p.manifest.modules as any[]).map((m) => m?.type).filter(Boolean);
-    const ver = Array.isArray(h.min_engine_version) ? h.min_engine_version.join('.') : typeof h.min_engine_version === 'string' ? h.min_engine_version : 'not set';
+    const ver = Array.isArray(h['min_engine_version']) ? h['min_engine_version'].join('.') : typeof h['min_engine_version'] === 'string' ? h['min_engine_version'] : 'not set';
     const caps = Array.isArray(p.manifest.capabilities) ? p.manifest.capabilities.join(', ') : '';
-    architecture.push(`${p.role} "${clip(String(h.name ?? 'unnamed'), 50)}": modules ${mods.join(' + ') || 'none'}, format_version ${p.manifest.format_version ?? '?'}, min engine ${ver}${caps ? `, capabilities ${caps}` : ''}.`);
+    architecture.push(`${p.role} "${clip(String(h['name'] ?? 'unnamed'), 50)}": modules ${mods.join(' + ') || 'none'}, format_version ${p.manifest.format_version ?? '?'}, min engine ${ver}${caps ? `, capabilities ${caps}` : ''}.`);
     const deps = (Array.isArray(p.manifest.dependencies) ? p.manifest.dependencies : []).map((d: any) => (d?.module_name ? `${d.module_name}@${d.version}` : d?.uuid ? 'pack dependency (uuid)' : '')).filter(Boolean);
     if (deps.length) architecture.push(`${p.role} dependencies: ${deps.join(', ')}.`);
     if (Array.isArray(p.manifest.subpacks) && p.manifest.subpacks.length) architecture.push(`${p.role} subpacks (quality presets): ${p.manifest.subpacks.map((s: any) => `${s?.name} [memory ${s?.memory_tier ?? '?'}]`).join(', ')}.`);
@@ -141,7 +141,7 @@ function bedrockEntry(group: Pack[], title: string, origin: string | undefined, 
   for (const [id, srv] of entities) {
     const cl = clients.get(id); if (!cl) continue;
     const d = obj(jsonOf(cl.f)?.['minecraft:client_entity']?.description);
-    insights.push({ topic: 'Entity wiring example', text: `${id}: ${label(srv)} → ${label(cl)} → geometry ${Object.values(obj(d.geometry)).slice(0, 2).join(', ') || '?'}; render controller ${JSON.stringify(d.render_controllers ?? []).slice(0, 80)}; texture ${Object.values(obj(d.textures)).slice(0, 1).join(', ') || '?'}; ${Object.keys(obj(d.animations)).length} animation keys.` });
+    insights.push({ topic: 'Entity wiring example', text: `${id}: ${label(srv)} → ${label(cl)} → geometry ${Object.values(obj(d['geometry'])).slice(0, 2).join(', ') || '?'}; render controller ${JSON.stringify(d['render_controllers'] ?? []).slice(0, 80)}; texture ${Object.values(obj(d['textures'])).slice(0, 1).join(', ') || '?'}; ${Object.keys(obj(d['animations'])).length} animation keys.` });
     break;
   }
   const pick = (cat: string, role: Item['role'], key: string, text: string, prefer?: RegExp) => {
@@ -296,11 +296,11 @@ function worldEntry(files: ImportedFile[], root: string, title: string, packTitl
   const architecture: string[] = [], insights: Insight[] = [], limits: string[] = [], tags = new Set<string>(['world', 'mcworld']);
   const lvl = mine.find((f) => rel(f) === 'level.dat' && f.bytes), nbt = lvl?.bytes ? parseLevelDat(lvl.bytes) : undefined;
   const nameFile = mine.find((f) => rel(f) === 'levelname.txt')?.text?.trim();
-  const name = String(nbt?.LevelName ?? nameFile ?? title);
-  const exp = Object.entries(obj(nbt?.experiments)).filter(([k, v]) => v === 1 && !/ever_used|toggled/.test(k)).map(([k]) => k);
-  const ver = Array.isArray(nbt?.lastOpenedWithVersion) ? (nbt!.lastOpenedWithVersion as number[]).slice(0, 3).join('.') : undefined;
+  const name = String(nbt?['LevelName'] ?? nameFile ?? title);
+  const exp = Object.entries(obj(nbt?['experiments'])).filter(([k, v]) => v === 1 && !/ever_used|toggled/.test(k)).map(([k]) => k);
+  const ver = Array.isArray(nbt?['lastOpenedWithVersion']) ? (nbt!['lastOpenedWithVersion'] as number[]).slice(0, 3).join('.') : undefined;
   const modes = ['survival', 'creative', 'adventure'];
-  if (nbt) insights.push({ topic: 'World settings', text: `Last opened with ${ver ?? '?'}; game mode ${typeof nbt.GameType === 'number' ? modes[nbt.GameType] ?? nbt.GameType : '?'}; cheats ${nbt.commandsEnabled === 1 ? 'on' : 'off'}; experiments ${exp.join(', ') || 'none'}.` });
+  if (nbt) insights.push({ topic: 'World settings', text: `Last opened with ${ver ?? '?'}; game mode ${typeof nbt['GameType'] === 'number' ? modes[nbt['GameType']] ?? nbt['GameType'] : '?'}; cheats ${nbt['commandsEnabled'] === 1 ? 'on' : 'off'}; experiments ${exp.join(', ') || 'none'}.` });
   const wb = jsonOfPath(mine, rel, 'world_behavior_packs.json'), wr = jsonOfPath(mine, rel, 'world_resource_packs.json');
   const attached = (Array.isArray(wb) ? wb.length : 0) + (Array.isArray(wr) ? wr.length : 0);
   architecture.push(`World "${name}": ${attached} pack(s) attached (${Array.isArray(wb) ? wb.length : 0} behavior, ${Array.isArray(wr) ? wr.length : 0} resource)${packTitles.length ? `: ${packTitles.slice(0, 6).join(', ')}` : ''}.`);
@@ -314,7 +314,7 @@ function worldEntry(files: ImportedFile[], root: string, title: string, packTitl
 const jsonOfPath = (files: ImportedFile[], rel: (f: ImportedFile) => string, p: string) => { const f = files.find((x) => rel(x) === p); return f ? jsonOf(f) : undefined; };
 
 // ───────────── assembly ─────────────
-function finish(a: { title: string; kinds: SourceKind[]; tags: Set<string>; origin?: string; summary: string; architecture: string[]; insights: Insight[]; templates: Template[]; limits: string[]; files: ImportedFile[]; now: string }): KnowledgeEntry {
+function finish(a: { title: string; kinds: SourceKind[]; tags: Set<string>; origin?: string | undefined; summary: string; architecture: string[]; insights: Insight[]; templates: Template[]; limits: string[]; files: ImportedFile[]; now: string }): KnowledgeEntry {
   const sig = a.title + a.kinds.join() + a.files.slice(0, 80).map((f) => f.path).join('|') + a.files.length;
   return {
     id: 'ke_' + fnv(sig), title: clip(a.title, 80), kinds: a.kinds, tags: [...a.tags].slice(0, 60), origin: a.origin, summary: clip(a.summary, 320),
@@ -335,7 +335,7 @@ export function analyzeImport(files: ImportedFile[], name: string, now = new Dat
   const origin = worldRoot !== undefined ? base : undefined;
   const bp = packs.filter((p) => p.role === 'BP'), rp = packs.filter((p) => p.role === 'RP');
   const groups = packs.length && bp.length <= 1 && rp.length <= 1 ? [packs] : packs.map((p) => [p]);
-  const titleOf = (g: Pack[]) => String(obj(g[0]!.manifest.header).name ?? base).replace(/§./g, '').replace(/pack\.name|^\s+|\s+$/g, '') || base;
+  const titleOf = (g: Pack[]) => String(obj(g[0]!.manifest.header)['name'] ?? base).replace(/§./g, '').replace(/pack\.name|^\s+|\s+$/g, '') || base;
   const bedrock = groups.map((g) => bedrockEntry(g, titleOf(g), origin, now));
   if (worldRoot !== undefined) out.push(worldEntry(files, worldRoot, base, bedrock.map((b) => b.title), now));
   out.push(...bedrock);
