@@ -296,9 +296,9 @@ function worldEntry(files: ImportedFile[], root: string, title: string, packTitl
   const architecture: string[] = [], insights: Insight[] = [], limits: string[] = [], tags = new Set<string>(['world', 'mcworld']);
   const lvl = mine.find((f) => rel(f) === 'level.dat' && f.bytes), nbt = lvl?.bytes ? parseLevelDat(lvl.bytes) : undefined;
   const nameFile = mine.find((f) => rel(f) === 'levelname.txt')?.text?.trim();
-  const name = String(nbt?['LevelName'] ?? nameFile ?? title);
-  const exp = Object.entries(obj(nbt?['experiments'])).filter(([k, v]) => v === 1 && !/ever_used|toggled/.test(k)).map(([k]) => k);
-  const ver = Array.isArray(nbt?['lastOpenedWithVersion']) ? (nbt!['lastOpenedWithVersion'] as number[]).slice(0, 3).join('.') : undefined;
+  const name = String(nbt?.['LevelName'] ?? nameFile ?? title);
+  const exp = Object.entries(obj(nbt?.['experiments'])).filter(([k, v]) => v === 1 && !/ever_used|toggled/.test(k)).map(([k]) => k);
+  const ver = Array.isArray(nbt?.['lastOpenedWithVersion']) ? (nbt!['lastOpenedWithVersion'] as number[]).slice(0, 3).join('.') : undefined;
   const modes = ['survival', 'creative', 'adventure'];
   if (nbt) insights.push({ topic: 'World settings', text: `Last opened with ${ver ?? '?'}; game mode ${typeof nbt['GameType'] === 'number' ? modes[nbt['GameType']] ?? nbt['GameType'] : '?'}; cheats ${nbt['commandsEnabled'] === 1 ? 'on' : 'off'}; experiments ${exp.join(', ') || 'none'}.` });
   const wb = jsonOfPath(mine, rel, 'world_behavior_packs.json'), wr = jsonOfPath(mine, rel, 'world_resource_packs.json');
