@@ -47,4 +47,5 @@
 
 # Requested Vibrant Visuals v3.1 patch
 - [x] Add format guide/schema and merge only prompt and warning validation changes; retain existing implementation.
-- [ ] Run patch and regression tests and check automatic type-check results.
+- [x] Run patch and regression tests: 132/133 pass, including all 16 guide/Vibrant Visuals tests; existing math.foo error-versus-warning assertion still fails and is unchanged as requested. Automatic build reports OK.
+- [ ] Confirm a separately reported type-check result — blocked: the harness does not expose a distinct type-check result and manual project typechecks are disabled by workspace instructions.
