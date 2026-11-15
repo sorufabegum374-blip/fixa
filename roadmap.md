@@ -44,3 +44,7 @@
 - [ ] Re-add AI provider keys (GEMINI/GROQ/OPENROUTER) and re-link Firecrawl — waiting on user
 - [ ] Bring over old users, memories and saved projects — waiting on user exports
 - [ ] Try signed-in Pack Creator flow — needs an account
+
+# Requested Vibrant Visuals v3.1 patch
+- [x] Add format guide/schema and merge only prompt and warning validation changes; retain existing implementation.
+- [ ] Run patch and regression tests and check automatic type-check results.
