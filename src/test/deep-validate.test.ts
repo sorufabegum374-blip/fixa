@@ -15,14 +15,17 @@ describe('deep validation (Bedrock)', () => {
     expect(r.errors).toHaveLength(0);
   });
   it('catches broken references, Molang, recipes and scripts', () => {
-    const e = deepValidate([
+    const report = deepValidate([
       F('BP/manifest.json', { dependencies: [] }),
       F('BP/entities/a.json', { 'minecraft:entity': { description: { identifier: 'minecraft:thing' }, components: { 'minecraft:movement': { value: 'math.foo(1)' } } } }),
       F('BP/recipes/r.json', { 'minecraft:recipe_shaped': { description: { identifier: 'n:r' }, pattern: ['AB'], key: { A: { item: 'minecraft:stick' } }, result: { item: 'nova:none' } } }),
       F('RP/entity/b.entity.json', { 'minecraft:client_entity': { description: { identifier: 'nova:b', geometry: { default: 'geometry.missing' } } } }),
       F('BP/scripts/main.js', "import { world } from '@minecraft/server-ui';\nworld.events.x;\nconst a = ;"),
-    ], 'addon').errors.join('\n');
-    for (const s of ['must not use the "minecraft:" namespace', 'unknown function math.foo', 'key has no entry', 'geometry "geometry.missing"', 'has no dependency', 'world.events was removed', 'syntax error']) expect(e).toContain(s);
+    ], 'addon');
+    const e = report.errors.join('\n');
+    for (const s of ['must not use the "minecraft:" namespace', 'key has no entry', 'geometry "geometry.missing"', 'has no dependency', 'world.events was removed', 'syntax error']) expect(e).toContain(s);
+    expect(report.warnings.join('\n')).toContain('math.foo');
+    expect(e).not.toContain('math.foo');
   });
   it('suggests the right name for typos instead of flagging new components', () => {
     const w = deepValidate([F('BP/entities/a.json', { 'minecraft:entity': { description: { identifier: 'nova:a' }, components: { 'minecraft:helth': {}, 'minecraft:brand_new_component': {} } } })], 'behavior').warnings.join('\n');
