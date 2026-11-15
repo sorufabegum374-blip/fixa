@@ -2,6 +2,7 @@
 // Errors always start with the path of the file that needs fixing, so the AI repair loop can target it.
 import type { PackFile } from './pack';
 import { VIBRANT_FILE, VV_MIN_ENGINE, olderThan, parseEngineVersion } from './autofix';
+import { VV_SCHEMA } from './vv-schema';
 
 export interface DeepReport { errors: string[]; warnings: string[] }
 const parse = (s: string): any => { try { return JSON.parse(s); } catch { return undefined; } };
@@ -173,9 +174,42 @@ const VV_JSON = /(^|\/)(?:atmospherics|lighting|color_grading|water|pbr|cubemaps
 const VV_REFS = ['atmosphere_identifier', 'color_grading_identifier', 'lighting_identifier', 'water_identifier'];
 const TEXTURE_SET_KEYS = ['color', 'normal', 'heightmap', 'metalness_emissive_roughness', 'metalness_emissive_roughness_subsurface'];
 
+/**
+ * Compares the JSON key paths of a Vibrant Visuals file with a pack that was tested in game. Minecraft silently
+ * ignores keys it does not know, so an invented key (for example water.shallow_color) looks fine but does nothing.
+ * Only warnings: the reference is one real pack, not Microsoft's complete schema.
+ */
+const SCHEMA_CATS = /(^|\/)(atmospherics|lighting|local_lighting|color_grading|water|pbr|cubemaps)\/[^/]+\.json$|\.client_biome\.json$/i;
+export function unknownVibrantKeys(category: string, json: unknown): string[] {
+  const allowed = VV_SCHEMA[category]; if (!allowed) return [];
+  const set = new Set(allowed), bad: string[] = [];
+  const visit = (v: unknown, pre: string, depth: number) => {
+    if (!v || typeof v !== 'object' || Array.isArray(v) || depth > 6) return;
+    const parent = pre.split('.').pop();
+    for (const [k, x] of Object.entries(v)) {
+      const n = /^\d+(\.\d+)?$/.test(k) || parent === 'minecraft:local_light_settings' ? '*' : k, p = pre ? `${pre}.${n}` : n;
+      if (k === 'format_version' && !pre) continue;
+      if (!set.has(p)) { bad.push(p); continue; } // report the first unknown level only
+      visit(x, p, depth + 1);
+    }
+  };
+  visit(json, '', 0);
+  return bad;
+}
+function checkVibrantSchema(files: PackFile[], warnings: string[]) {
+  for (const f of files) {
+    if (f.encoding || !SCHEMA_CATS.test(f.path)) continue;
+    const category = /\.client_biome\.json$/i.test(f.path) ? 'client_biome' : f.path.match(SCHEMA_CATS)?.[2]?.toLowerCase();
+    const j = parse(f.content); if (!category || !j) continue;
+    const bad = unknownVibrantKeys(category, j);
+    if (bad.length) warnings.push(`${f.path}: ${bad.length} key(s) are not in the known ${category} format and Minecraft will probably ignore them: ${bad.slice(0, 6).map((k) => k.replace(/^minecraft:[a-z_]+\./, '')).join(', ')}${bad.length > 6 ? ', …' : ''}.`);
+  }
+}
+
 function checkVibrant(files: PackFile[], errors: string[], warnings: string[]) {
   const vv = files.filter((f) => VIBRANT_FILE.test(f.path));
   if (!vv.length) return;
+  checkVibrantSchema(files, warnings);
   const paths = new Set(files.map((f) => f.path));
   for (const r of new Set(vv.map((f) => root(f.path)))) {
     const mf = files.find((f) => f.path === r + 'manifest.json'), m = mf ? parse(mf.content) : undefined;

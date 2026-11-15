@@ -53,4 +53,16 @@ describe('deep validation (Vibrant Visuals)', () => {
     const e = F('RP/entity/pet.entity.json', { format_version: '1.10.0', 'minecraft:client_entity': { description: { identifier: 'my:pet', geometry: { default: 'geometry.pet' }, textures: { default: 'textures/entity/pet' } } } });
     expect(deepValidate([e], 'resource').errors.join('\n')).toContain('geometry "geometry.pet"');
   });
+  it('warns about invented keys (water.shallow_color, lighting intensity, pbr_settings) that the game ignores', () => {
+    const water = F('RP/water/water.json', { format_version: '1.21.80', 'minecraft:water_settings': { description: { identifier: 'nova:w' }, shallow_color: [0, 1, 1], waves: { enabled: true, speed: 2 } } });
+    const light = F('RP/lighting/global.json', { format_version: '1.21.70', 'minecraft:lighting_settings': { description: { identifier: 'nova:l' }, directional_lights: { sun: { illuminance: { '0.0': 120 }, color: [255, 155, 95] } }, ambient: { illuminance: 1.3, color: [1, 2, 3] } } });
+    const pbr = F('RP/pbr/global.json', { format_version: '1.21.40', 'minecraft:pbr_settings': { blocks: {} } });
+    const r = deepValidate([manifest(['pbr'], [1, 21, 120]), water, light, pbr], 'shader');
+    const text = r.warnings.join('\n');
+    expect(text).toContain('water/water.json');
+    expect(text).toContain('shallow_color');
+    expect(text).not.toContain('lighting/global.json');
+    expect(text).toContain('pbr/global.json');
+    expect(r.errors).toEqual([]);
+  });
 });

@@ -44,3 +44,8 @@
 - [ ] Re-add AI provider keys (GEMINI/GROQ/OPENROUTER) and re-link Firecrawl — waiting on user
 - [ ] Bring over old users, memories and saved projects — waiting on user exports
 - [ ] Try signed-in Pack Creator flow — needs an account
+
+# Requested Vibrant Visuals v3.1 patch
+- [x] Add format guide/schema and merge only prompt and warning validation changes; retain existing implementation.
+- [x] Run patch and regression tests: 132/133 pass, including all 16 guide/Vibrant Visuals tests; existing math.foo error-versus-warning assertion still fails and is unchanged as requested. Automatic build reports OK.
+- [ ] Confirm a separately reported type-check result — blocked: the harness does not expose a distinct type-check result and manual project typechecks are disabled by workspace instructions.
