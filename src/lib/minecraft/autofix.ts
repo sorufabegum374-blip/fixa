@@ -74,7 +74,7 @@ export function sanitizeJsonFiles(files: PackFile[]) {
  * min_engine_version is 1.21.120 or higher. Both are repaired here, so the pack is valid after auto-fix.
  * Existing capabilities (for example "raytraced") are kept.
  */
-export function fixVibrantCapability(files: PackFile[]) {
+function fixVibrantManifestOnly(files: PackFile[]) {
   const fixed: string[] = [];
   const roots = new Set(files.filter((f) => VIBRANT_FILE.test(f.path)).map((f) => root(f.path)));
   const out = files.map((f) => {
@@ -95,5 +95,62 @@ export function fixVibrantCapability(files: PackFile[]) {
     return { ...f, content: JSON.stringify(m, null, 2) };
   });
   return { files: out, fixed };
+}
+
+// Biome files point at Vibrant Visuals settings by identifier. The AI often names the file's identifier one way
+// ("nova:global_lighting") and the biome another ("nova:default_lighting"), so the biome silently gets nothing.
+const REF_KEYS: Record<string, { dir: RegExp; words: string[] }> = {
+  atmosphere_identifier: { dir: /(^|\/)atmospherics\/[^/]+\.json$/, words: ['atmosphere', 'atmospherics', 'atmospheric'] },
+  lighting_identifier: { dir: /(^|\/)lighting\/[^/]+\.json$/, words: ['lighting', 'light'] },
+  color_grading_identifier: { dir: /(^|\/)color_grading\/[^/]+\.json$/, words: ['color', 'colour', 'grading', 'grade'] },
+  fog_identifier: { dir: /(^|\/)fogs\/[^/]+\.json$/, words: ['fog', 'fogs'] },
+  water_identifier: { dir: /(^|\/)water\/[^/]+\.json$/, words: ['water'] },
+};
+const DEFAULT_WORDS = ['default', 'global', 'overworld', 'main', 'base'];
+const nameKey = (id: string, words: string[]) => [...new Set(id.split(':').pop()!.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t && !words.includes(t)).map((t) => (DEFAULT_WORDS.includes(t) ? 'default' : t)))].sort().join('_');
+
+/**
+ * Points biome references that match no defined identifier at the right one: same name apart from the category word
+ * and default/global synonyms (default_lighting -> global_lighting, end_atmospherics -> end_atmosphere), or the only
+ * identifier of that kind. Ambiguous references are left alone (the validator still warns about them).
+ */
+export function fixVibrantReferences(files: PackFile[]) {
+  const defined: Record<string, string[]> = {};
+  for (const [k, { dir }] of Object.entries(REF_KEYS)) {
+    defined[k] = [];
+    for (const f of files) {
+      if (f.encoding || !dir.test(f.path)) continue;
+      for (const v of Object.values(parse(f.content) ?? {})) { const id = (v as any)?.description?.identifier; if (typeof id === 'string') defined[k]!.push(id); }
+    }
+  }
+  const fixed: string[] = [];
+  const out = files.map((f) => {
+    if (f.encoding || !/\.client_biome\.json$/.test(f.path)) return f;
+    const j = parse(f.content); if (!j || typeof j !== 'object') return f;
+    let changed = false;
+    const walk = (v: unknown): void => {
+      if (Array.isArray(v)) { v.forEach(walk); return; }
+      if (!v || typeof v !== 'object') return;
+      const o = v as Record<string, unknown>;
+      for (const [k, x] of Object.entries(o)) {
+        const ref = REF_KEYS[k], ids = defined[k];
+        if (ref && ids?.length && typeof x === 'string' && !x.startsWith('minecraft:') && !ids.includes(x)) {
+          const same = ids.filter((id) => nameKey(id, ref.words) === nameKey(x, ref.words)), pick = same.length === 1 ? same[0] : ids.length === 1 ? ids[0] : undefined;
+          if (pick) { o[k] = pick; changed = true; }
+        } else walk(x);
+      }
+    };
+    walk(j);
+    if (!changed) return f;
+    fixed.push(f.path);
+    return { ...f, content: JSON.stringify(j, null, 2) };
+  });
+  return { files: out, fixed };
+}
+
+/** Vibrant Visuals repairs that run before validation: manifest (pbr + engine version) and biome references. */
+export function fixVibrantCapability(files: PackFile[]) {
+  const a = fixVibrantManifestOnly(files), b = fixVibrantReferences(a.files);
+  return { files: b.files, fixed: [...a.fixed, ...b.fixed] };
 }
 export const fixVibrantManifest = fixVibrantCapability;

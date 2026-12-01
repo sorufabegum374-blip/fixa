@@ -12,9 +12,11 @@ export async function mediaKey(db: UserDb, slot: 'runway' | 'elevenlabs') {
 
 export async function providerFailure(response: Response, name: string) {
   // Never echo provider payloads: they can contain request credentials or internal data.
-  await response.body?.cancel();
+  const text = await response.text().catch(() => '');
   const status = response.status;
-  const message = status === 401 ? `${name} rejected your key. Replace it in API Slots.`
+  const noCredits = /credit|balance|insufficient|quota/i.test(text);
+  const message = noCredits ? `Your ${name} account has no credits left. Add credits in your ${name} account, then try again.`
+    : status === 401 ? `${name} rejected your key. Replace it in API Slots.`
     : status === 402 ? `${name} needs credits. Check your ${name} account balance.`
     : status === 403 ? `${name} denied this request. Check your key permissions and account access.`
     : status === 429 ? `${name} usage limit reached. Check your balance or try again later.`

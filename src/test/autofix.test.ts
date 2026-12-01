@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VIBRANT_FILE, fixVibrantCapability, sanitizeJsonFiles, stripJsonc } from '@/lib/minecraft/autofix';
+import { VIBRANT_FILE, fixVibrantCapability, fixVibrantReferences, sanitizeJsonFiles, stripJsonc } from '@/lib/minecraft/autofix';
 
 const F = (path: string, content: string | object) => ({ path, content: typeof content === 'string' ? content : JSON.stringify(content) });
 
@@ -79,3 +79,35 @@ describe('fixVibrantCapability', () => {
     expect(fixVibrantCapability([rp(), F('RP/cubemaps/sky.json', {})]).fixed).toEqual(['RP/manifest.json']);
   });
 });
+
+describe('fixVibrantReferences', () => {
+  const def = (path: string, key: string, id: string) => F(path, { format_version: '1.21.70', [key]: { description: { identifier: id } } });
+  const biome = (id: string, comps: object) => F(`RP/biomes/${id}.client_biome.json`, { format_version: '1.21.70', 'minecraft:client_biome': { description: { identifier: id }, components: comps } });
+  const files = () => [
+    def('RP/lighting/global.json', 'minecraft:lighting_settings', 'nova:global_lighting'), def('RP/lighting/end.json', 'minecraft:lighting_settings', 'nova:end_lighting'),
+    def('RP/color_grading/global.json', 'minecraft:color_grading_settings', 'nova:global_color_grading'),
+    def('RP/atmospherics/atmospherics.json', 'minecraft:atmosphere_settings', 'nova:default_atmospherics'), def('RP/atmospherics/end.json', 'minecraft:atmosphere_settings', 'nova:end_atmosphere'),
+    biome('ocean', { 'minecraft:lighting_identifier': { lighting_identifier: 'nova:default_lighting' }, 'minecraft:color_grading_identifier': { color_grading_identifier: 'nova:default_color_grading' } }),
+    biome('the_end', { 'minecraft:atmosphere_identifier': { atmosphere_identifier: 'nova:end_atmospherics' }, 'minecraft:lighting_identifier': { lighting_identifier: 'nova:end_lighting' } }),
+  ];
+  it('repairs default/global and plural/singular name mismatches (the Nova Realistic Water pack)', () => {
+    const r = fixVibrantReferences(files());
+    const ocean = JSON.parse(r.files.find((f) => f.path.includes('ocean'))!.content)['minecraft:client_biome'].components;
+    expect(ocean['minecraft:lighting_identifier'].lighting_identifier).toBe('nova:global_lighting');
+    expect(ocean['minecraft:color_grading_identifier'].color_grading_identifier).toBe('nova:global_color_grading');
+    const end = JSON.parse(r.files.find((f) => f.path.includes('the_end'))!.content)['minecraft:client_biome'].components;
+    expect(end['minecraft:atmosphere_identifier'].atmosphere_identifier).toBe('nova:end_atmosphere');
+    expect(r.fixed).toHaveLength(2);
+  });
+  it('leaves correct, vanilla and ambiguous references alone', () => {
+    const f = [...files(), biome('plains', { 'minecraft:lighting_identifier': { lighting_identifier: 'minecraft:overworld' } }), biome('desert', { 'minecraft:lighting_identifier': { lighting_identifier: 'nova:mystery' } })];
+    const r = fixVibrantReferences(f);
+    expect(JSON.parse(r.files.find((x) => x.path.includes('plains'))!.content)['minecraft:client_biome'].components['minecraft:lighting_identifier'].lighting_identifier).toBe('minecraft:overworld');
+    expect(JSON.parse(r.files.find((x) => x.path.includes('desert'))!.content)['minecraft:client_biome'].components['minecraft:lighting_identifier'].lighting_identifier).toBe('nova:mystery');
+    expect(fixVibrantReferences(r.files).fixed).toEqual([]);
+  });
+  it('is part of fixVibrantCapability', () => {
+    expect(fixVibrantCapability([F('RP/manifest.json', { header: { min_engine_version: [1, 26, 62] }, modules: [{ type: 'resources' }], capabilities: ['pbr'] }), ...files()]).fixed).toHaveLength(2);
+  });
+});
+

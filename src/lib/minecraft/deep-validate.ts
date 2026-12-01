@@ -223,6 +223,13 @@ function checkVibrant(files: PackFile[], errors: string[], warnings: string[]) {
       if (v ? olderThan(v, VV_MIN_ENGINE) : raw === undefined) errors.push(`${mf.path}: the "pbr" capability needs min_engine_version 1.21.120 or higher (${v ? 'found ' + v.join('.') : 'it is missing'}).`);
     }
   }
+  // The tested pack names its default files exactly like this; other names are only used through biome references.
+  for (const r of new Set(vv.map((f) => root(f.path)))) {
+    for (const [dir, name] of [['atmospherics', 'atmospherics.json'], ['lighting', 'global.json'], ['color_grading', 'color_grading.json']] as const) {
+      const has = (n: string) => paths.has(`${r}${dir}/${n}`);
+      if (vv.some((f) => f.path.startsWith(`${r}${dir}/`)) && !has(name)) warnings.push(`${r}${dir}/${name} is missing. The tested pack uses this exact file name for its default ${dir.replace('_', ' ')} settings; other file names may only apply to biomes that reference them.`);
+    }
+  }
   const defined = new Set<string>();
   for (const f of vv) {
     if (!VV_JSON.test(f.path) || f.encoding) continue;

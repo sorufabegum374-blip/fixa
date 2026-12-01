@@ -49,3 +49,7 @@
 - [x] Add format guide/schema and merge only prompt and warning validation changes; retain existing implementation.
 - [x] Run patch and regression tests: 132/133 pass, including all 16 guide/Vibrant Visuals tests; existing math.foo error-versus-warning assertion still fails and is unchanged as requested. Automatic build reports OK.
 - [ ] Confirm a separately reported type-check result — blocked: the harness does not expose a distinct type-check result and manual project typechecks are disabled by workspace instructions.
+
+# v3.2 patch + API slots
+- [x] Apply v3.2 refs patch and run tests (134/134 pass)
+- [x] API slots: Runway key valid but account has 0 credits; clear no-credits message added
