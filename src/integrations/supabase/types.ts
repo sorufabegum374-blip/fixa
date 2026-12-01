@@ -24,6 +24,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           api_key: string
           created_at?: string
@@ -51,6 +52,7 @@ export type Database = {
           reason: string
           status: number
         }
+        ComputedFields: never
         Insert: {
           blocked_at?: string
           integration: string
@@ -74,6 +76,7 @@ export type Database = {
           entry_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           chunk_index?: number
           content: string
@@ -118,6 +121,7 @@ export type Database = {
           topic: string
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           api_module?: string | null
           api_version?: string | null
@@ -129,7 +133,7 @@ export type Database = {
           max_version?: string | null
           min_version?: string | null
           published?: boolean
-          search_text?: unknown
+          search_text?: never
           source_id: string
           summary: string
           topic: string
@@ -146,7 +150,7 @@ export type Database = {
           max_version?: string | null
           min_version?: string | null
           published?: boolean
-          search_text?: unknown
+          search_text?: never
           source_id?: string
           summary?: string
           topic?: string
@@ -174,6 +178,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           attribution: string
           id?: string
@@ -206,6 +211,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           content: string
@@ -229,6 +235,7 @@ export type Database = {
           kind: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -255,6 +262,7 @@ export type Database = {
           user_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_count?: number
@@ -298,6 +306,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
