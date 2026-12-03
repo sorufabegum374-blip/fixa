@@ -53,3 +53,4 @@
 # v3.2 patch + API slots
 - [x] Apply v3.2 refs patch and run tests (134/134 pass)
 - [x] API slots: Runway key valid but account has 0 credits; clear no-credits message added
+- [x] Added Mistral/DeepSeek/Grok/Together chat, Stability images, and a key Test button on API Slots

@@ -3,10 +3,10 @@ import type { UserDb } from '@/lib/api-auth.server';
 const privateHeaders = { 'Cache-Control': 'no-store' };
 export const mediaJson = (body: unknown, status = 200) => Response.json(body, { status, headers: privateHeaders });
 
-export async function mediaKey(db: UserDb, slot: 'runway' | 'elevenlabs') {
+export async function mediaKey(db: UserDb, slot: 'runway' | 'elevenlabs' | 'stability') {
   const { data, error } = await db.from('api_slots').select('api_key').eq('slot_key', slot).maybeSingle();
   if (error) return mediaJson({ error: 'Could not load your saved key. Please try again.' }, 502);
-  if (!data?.api_key?.trim()) return mediaJson({ error: `Save your ${slot === 'runway' ? 'Runway' : 'ElevenLabs'} key in API Slots first.` }, 400);
+  if (!data?.api_key?.trim()) return mediaJson({ error: `Save your ${slot === 'runway' ? 'Runway' : slot === 'stability' ? 'Stability AI' : 'ElevenLabs'} key in API Slots first.` }, 400);
   return data.api_key.trim();
 }
 
@@ -40,4 +40,24 @@ export async function speech(request: Request, db: UserDb) {
   });
   if (!response.ok) return providerFailure(response, 'ElevenLabs');
   return new Response(response.body, { headers: { ...privateHeaders, 'Content-Type': 'audio/mpeg' } });
+}
+const STABILITY_RATIO: Record<string, string> = { square: '1:1', portrait: '9:16', landscape: '16:9' };
+/** Text-to-image with the user's own Stability AI key (never the built-in AI). */
+export async function stabilityImage(request: Request, db: UserDb) {
+  const body = await request.json().catch(() => null);
+  const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
+  if (!prompt || prompt.length > 2000) return mediaJson({ error: 'Enter a prompt between 1 and 2,000 characters.' }, 400);
+  const key = await mediaKey(db, 'stability');
+  if (key instanceof Response) return key;
+  const form = new FormData();
+  form.append('prompt', body.style && body.style !== 'photorealistic' ? `${prompt}, ${body.style} style` : prompt);
+  form.append('aspect_ratio', STABILITY_RATIO[body.size] ?? '1:1');
+  form.append('output_format', 'png');
+  const response = await fetch('https://api.stability.ai/v2beta/stable-image/generate/core', {
+    method: 'POST', signal: request.signal, headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' }, body: form,
+  });
+  if (!response.ok) return providerFailure(response, 'Stability AI');
+  const data = await response.json().catch(() => null);
+  if (typeof data?.image !== 'string') return mediaJson({ error: 'Stability AI returned no image.' }, 502);
+  return mediaJson({ url: `data:image/png;base64,${data.image}` });
 }

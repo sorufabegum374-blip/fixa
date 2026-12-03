@@ -25,3 +25,4 @@
 - Runway video and ElevenLabs speech use only authenticated user-owned API slots via media server modules; video task proofs bind IDs to the user and key to prevent cross-user polling, and neither service silently falls back to billed built-in AI.
 
 - Vibrant Visuals format references live in browser-safe guide/schema modules; shader planning receives the full guide, file writing receives path-specific sections, and unknown schema keys only warn because the reference is not exhaustive.
+- API slot keys are verified by `src/lib/slot-check.server.ts` (read-only provider calls, never returns the key) so users see why a key fails; Stability images use only the user's slot key.

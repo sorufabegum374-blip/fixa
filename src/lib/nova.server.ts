@@ -172,7 +172,7 @@ export async function chat(body: ChatBody, db: UserDb, retrievalContext?: string
   const { tools, runTool } = await chatTools();
   const cancellation = new AbortController();
   const requestSignal = signal ? AbortSignal.any([signal, cancellation.signal]) : cancellation.signal;
-  const { data: slotRows } = await db.from("api_slots").select("slot_key, api_key").in("slot_key", ["openai", "anthropic", "gemini", "groq", "openrouter"]);
+  const { data: slotRows } = await db.from("api_slots").select("slot_key, api_key").in("slot_key", ["openai", "anthropic", "gemini", "groq", "openrouter", "mistral", "deepseek", "xai", "together"]);
   const userKeys = Object.fromEntries((slotRows ?? []).filter((r) => r.api_key).map((r) => [r.slot_key, r.api_key]));
   const base = { userKeys, selected: body.model, messages, needsVision: Boolean(body.image), tools, runTool, signal: requestSignal };
 
@@ -220,7 +220,11 @@ const STYLE_SUFFIXES: Record<string, string> = {
 };
 const ASPECT_MAP: Record<string, string> = { square: "1024x1024", portrait: "864x1536", landscape: "1536x864" };
 
-export async function generateImage(request: Request) {
+export async function generateImage(request: Request, db?: import("@/lib/api-auth.server").UserDb) {
+  if (db && new URL(request.url).searchParams.get("provider") === "stability") {
+    const { stabilityImage } = await import("@/lib/media.server");
+    return stabilityImage(request, db);
+  }
   const apiKey = process.env['LOVABLE_API_KEY'];
   if (!apiKey) {
     return json(

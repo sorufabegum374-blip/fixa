@@ -41,6 +41,7 @@ export function ImageGeneratorPage() {
   const [prompt, setPrompt] = useState('');
   const [style, setStyle] = useState('photorealistic');
   const [size, setSize] = useState('square');
+  const [engine, setEngine] = useState<'builtin' | 'stability'>('builtin');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [images, setImages] = useState<GeneratedImage[]>([]);
@@ -52,7 +53,7 @@ export function ImageGeneratorPage() {
     setError(null);
 
     try {
-      const res = await fetch('/api/image', {
+      const res = await fetch(engine === 'stability' ? '/api/image?provider=stability' : '/api/image', {
         method: 'POST',
         headers: await authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ prompt, style, size }),
@@ -122,6 +123,19 @@ export function ImageGeneratorPage() {
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Image AI</Label>
+                  <Select value={engine} onValueChange={(v) => setEngine(v as 'builtin' | 'stability')}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue>{engine === 'stability' ? 'Stability AI (your key)' : 'Built-in (no key needed)'}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="builtin">Built-in (no key needed)</SelectItem>
+                      <SelectItem value="stability">Stability AI (your key)</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="space-y-2">

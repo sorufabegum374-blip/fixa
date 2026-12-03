@@ -6,6 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { API_SLOTS, SLOT_CATEGORIES, maskKey } from "@/lib/api-slots";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { authHeaders } from "@/lib/auth-client";
+
+const USED = new Set(["openai", "anthropic", "gemini", "groq", "openrouter", "mistral", "deepseek", "xai", "together", "stability", "runway", "elevenlabs"]);
 
 export const Route = createFileRoute("/_authenticated/api-slots")({
   head: () => ({
@@ -25,6 +28,18 @@ function ApiSlotsPage() {
   const [saved, setSaved] = useState<Record<string, string>>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [status, setStatus] = useState<Record<string, { ok: boolean | null; message: string }>>({});
+
+  async function test(key: string) {
+    setStatus((s) => ({ ...s, [key]: { ok: null, message: "Testing…" } }));
+    try {
+      const r = await fetch("/api/slot-check", { method: "POST", headers: await authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ slot: key }) });
+      const d = await r.json();
+      setStatus((s) => ({ ...s, [key]: { ok: d.ok ?? null, message: d.message ?? d.error ?? "Test failed." } }));
+    } catch {
+      setStatus((s) => ({ ...s, [key]: { ok: false, message: "Test failed. Try again." } }));
+    }
+  }
 
   useEffect(() => {
     supabase.from("api_slots").select("slot_key, api_key").then(({ data }) => {
@@ -48,6 +63,7 @@ function ApiSlotsPage() {
     setSaved((s) => ({ ...s, [key]: value }));
     setDrafts((d) => ({ ...d, [key]: "" }));
     toast.success("Key saved");
+    void test(key);
   }
 
   async function remove(key: string) {
@@ -93,7 +109,11 @@ function ApiSlotsPage() {
                       Get key <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
+                  <p className="mb-2 text-xs text-muted-foreground">{USED.has(slot.key) ? "Used by Fixa" : "Saved only — not used by Fixa yet"}</p>
                   {has && <p className="mb-2 font-mono text-xs text-muted-foreground">{maskKey(has)}</p>}
+                  {status[slot.key] && (
+                    <p className={`mb-2 text-xs ${status[slot.key]!.ok === true ? "text-emerald-400" : status[slot.key]!.ok === false ? "text-destructive" : "text-muted-foreground"}`}>{status[slot.key]!.message}</p>
+                  )}
                   {slot.key === 'runway' && <Link to="/video-generator" className="mb-2 block text-sm text-primary">Open Video Generator</Link>}
                   {slot.key === 'elevenlabs' && <Link to="/audio-generator" className="mb-2 block text-sm text-primary">Open Audio Generator</Link>}
                   <div className="flex gap-2">
@@ -106,6 +126,9 @@ function ApiSlotsPage() {
                     <Button size="sm" disabled={busy === slot.key || !drafts[slot.key]?.trim()} onClick={() => save(slot.key)}>
                       Save
                     </Button>
+                    {has && (
+                      <Button size="sm" variant="outline" onClick={() => test(slot.key)}>Test</Button>
+                    )}
                     {has && (
                       <Button size="sm" variant="ghost" disabled={busy === slot.key} onClick={() => remove(slot.key)} aria-label="Remove key">
                         <Trash2 className="h-4 w-4" />

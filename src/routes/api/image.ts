@@ -8,7 +8,7 @@ export const Route = createFileRoute("/api/image")({
         const auth = await requireUser(request);
         if (auth instanceof Response) return auth;
         const { generateImage } = await import("@/lib/nova.server");
-        return generateImage(request);
+        return generateImage(request, auth.db);
       },
     },
   },

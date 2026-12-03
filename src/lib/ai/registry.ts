@@ -1,7 +1,7 @@
 // Central AI model registry. Shared by browser (selector) and server (routing).
 // Holds no secrets: each provider names the server-side secret it needs.
 
-export type ProviderId = "gemini" | "groq" | "cerebras" | "openrouter" | "lovable" | "openai" | "anthropic";
+export type ProviderId = "gemini" | "groq" | "cerebras" | "openrouter" | "lovable" | "openai" | "anthropic" | "mistral" | "deepseek" | "xai" | "together";
 
 /** Model maker, used to group built-in models in the selector. */
 export type ModelFamily = "google" | "openai" | "anthropic";
@@ -94,6 +94,10 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     limits: "Optional. Billed to your own Anthropic account. Not needed — the built-in Claude models work without a key. Never used automatically.",
     signupUrl: "https://console.anthropic.com/settings/keys",
   },
+  mistral: { id: "mistral", label: "Mistral (your own key)", secret: "MISTRAL_API_KEY", baseURL: "https://api.mistral.ai/v1", free: false, limits: "Optional. Billed to your own Mistral account. Never used automatically.", signupUrl: "https://console.mistral.ai/api-keys" },
+  deepseek: { id: "deepseek", label: "DeepSeek (your own key)", secret: "DEEPSEEK_API_KEY", baseURL: "https://api.deepseek.com/v1", free: false, limits: "Optional. Billed to your own DeepSeek account. Never used automatically.", signupUrl: "https://platform.deepseek.com/api_keys" },
+  xai: { id: "xai", label: "xAI Grok (your own key)", secret: "XAI_API_KEY", baseURL: "https://api.x.ai/v1", free: false, limits: "Optional. Billed to your own xAI account. Never used automatically.", signupUrl: "https://console.x.ai" },
+  together: { id: "together", label: "Together AI (your own key)", secret: "TOGETHER_API_KEY", baseURL: "https://api.together.xyz/v1", free: false, limits: "Optional. Billed to your own Together account. Never used automatically.", signupUrl: "https://api.together.ai/settings/api-keys" },
 };
 
 export const MODELS: ModelInfo[] = [
@@ -136,6 +140,12 @@ export const MODELS: ModelInfo[] = [
   { id: "openai:gpt-5.4-mini", provider: "openai", model: "gpt-5.4-mini", label: "GPT-5.4 Mini (your key)", strengths: ["chat", "coding", "fast", "vision"], vision: true, tools: true, family: "openai" },
   { id: "anthropic:claude-sonnet-5", provider: "anthropic", model: "claude-sonnet-5", label: "Claude Sonnet 5 (your key)", strengths: ["chat", "coding", "reasoning", "vision"], vision: true, tools: true, family: "anthropic" },
   { id: "anthropic:claude-haiku-4-5", provider: "anthropic", model: "claude-haiku-4-5", label: "Claude Haiku 4.5 (your key)", strengths: ["chat", "fast", "vision"], vision: true, tools: true, family: "anthropic" },
+  { id: "mistral:large", provider: "mistral", model: "mistral-large-latest", label: "Mistral Large (your key)", strengths: ["chat", "coding", "reasoning"], vision: false, tools: true },
+  { id: "mistral:small", provider: "mistral", model: "mistral-small-latest", label: "Mistral Small (your key)", strengths: ["chat", "fast"], vision: false, tools: true },
+  { id: "deepseek:chat", provider: "deepseek", model: "deepseek-chat", label: "DeepSeek Chat (your key)", strengths: ["chat", "coding"], vision: false, tools: true },
+  { id: "deepseek:reasoner", provider: "deepseek", model: "deepseek-reasoner", label: "DeepSeek Reasoner (your key)", strengths: ["reasoning"], vision: false, tools: false },
+  { id: "xai:grok", provider: "xai", model: "grok-4", label: "Grok 4 (your key)", strengths: ["chat", "coding", "reasoning", "vision"], vision: true, tools: true },
+  { id: "together:llama", provider: "together", model: "meta-llama/Llama-3.3-70B-Instruct-Turbo", label: "Llama 3.3 70B (Together, your key)", strengths: ["chat", "coding"], vision: false, tools: true },
 ];
 
 export const FAMILY_LABELS: Record<ModelFamily, string> = { google: "Google Gemini", openai: "OpenAI", anthropic: "Anthropic Claude" };

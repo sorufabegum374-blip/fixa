@@ -34,6 +34,7 @@ import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiMemoriesRouteImport } from './routes/api/memories'
 import { Route as ApiModelsRouteImport } from './routes/api/models'
 import { Route as ApiPackRouteImport } from './routes/api/pack'
+import { Route as ApiSlotCheckRouteImport } from './routes/api/slot-check'
 import { Route as ApiVideoRouteImport } from './routes/api/video'
 import { Route as ApiMemoriesIdRouteImport } from './routes/api/memories.$id'
 
@@ -166,6 +167,11 @@ const ApiPackRoute = ApiPackRouteImport.update({
   path: '/api/pack',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSlotCheckRoute = ApiSlotCheckRouteImport.update({
+  id: '/api/slot-check',
+  path: '/api/slot-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVideoRoute = ApiVideoRouteImport.update({
   id: '/api/video',
   path: '/api/video',
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/api/memories': typeof ApiMemoriesRouteWithChildren
   '/api/models': typeof ApiModelsRoute
   '/api/pack': typeof ApiPackRoute
+  '/api/slot-check': typeof ApiSlotCheckRoute
   '/api/video': typeof ApiVideoRoute
   '/api/memories/$id': typeof ApiMemoriesIdRoute
 }
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/api/memories': typeof ApiMemoriesRouteWithChildren
   '/api/models': typeof ApiModelsRoute
   '/api/pack': typeof ApiPackRoute
+  '/api/slot-check': typeof ApiSlotCheckRoute
   '/api/video': typeof ApiVideoRoute
   '/api/memories/$id': typeof ApiMemoriesIdRoute
 }
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   '/api/memories': typeof ApiMemoriesRouteWithChildren
   '/api/models': typeof ApiModelsRoute
   '/api/pack': typeof ApiPackRoute
+  '/api/slot-check': typeof ApiSlotCheckRoute
   '/api/video': typeof ApiVideoRoute
   '/api/memories/$id': typeof ApiMemoriesIdRoute
 }
@@ -290,6 +299,7 @@ export interface FileRouteTypes {
     | '/api/memories'
     | '/api/models'
     | '/api/pack'
+    | '/api/slot-check'
     | '/api/video'
     | '/api/memories/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/api/memories'
     | '/api/models'
     | '/api/pack'
+    | '/api/slot-check'
     | '/api/video'
     | '/api/memories/$id'
   id:
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/api/memories'
     | '/api/models'
     | '/api/pack'
+    | '/api/slot-check'
     | '/api/video'
     | '/api/memories/$id'
   fileRoutesById: FileRoutesById
@@ -366,6 +378,7 @@ export interface RootRouteChildren {
   ApiMemoriesRoute: typeof ApiMemoriesRouteWithChildren
   ApiModelsRoute: typeof ApiModelsRoute
   ApiPackRoute: typeof ApiPackRoute
+  ApiSlotCheckRoute: typeof ApiSlotCheckRoute
   ApiVideoRoute: typeof ApiVideoRoute
 }
 
@@ -546,6 +559,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/slot-check': {
+      id: '/api/slot-check'
+      path: '/api/slot-check'
+      fullPath: '/api/slot-check'
+      preLoaderRoute: typeof ApiSlotCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/video': {
       id: '/api/video'
       path: '/api/video'
@@ -621,6 +641,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMemoriesRoute: ApiMemoriesRouteWithChildren,
   ApiModelsRoute: ApiModelsRoute,
   ApiPackRoute: ApiPackRoute,
+  ApiSlotCheckRoute: ApiSlotCheckRoute,
   ApiVideoRoute: ApiVideoRoute,
 }
 export const routeTree = rootRouteImport
