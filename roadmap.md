@@ -54,3 +54,8 @@
 - [x] Apply v3.2 refs patch and run tests (134/134 pass)
 - [x] API slots: Runway key valid but account has 0 credits; clear no-credits message added
 - [x] Added Mistral/DeepSeek/Grok/Together chat, Stability images, and a key Test button on API Slots
+
+# Pack creator and chat usability fixes
+- [ ] Audit and fix confirmed Minecraft pack creator workflow bugs.
+- [ ] Add animated, accurate chat activity indicators and restore reliable touch scrolling during streaming.
+- [ ] Verify focused and full tests plus the signed-in chat/pack creator flows.
