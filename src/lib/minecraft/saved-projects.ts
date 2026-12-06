@@ -35,8 +35,9 @@ export function copyName(name: string) {
 }
 
 export function archiveFileName(name: string, kind: ProjectKind, version?: number) {
-  const base = name.replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '') || 'nova_pack';
-  return `${base}${version ? `_v${version}` : ''}.${kind === 'addon' ? 'mcaddon' : 'mcpack'}`;
+  const base = name.replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '') || 'fixa_pack';
+  const extension = kind === 'java' ? 'zip' : kind === 'addon' ? 'mcaddon' : 'mcpack';
+  return `${base}${version ? `_v${version}` : ''}.${extension}`;
 }
 
 async function currentUserId(db: Client) {

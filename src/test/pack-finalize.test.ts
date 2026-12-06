@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { finalizePack, normalizeVersion, safePath } from '@/lib/minecraft/pack';
+import { finalizePack, isValidMinecraftVersion, normalizeVersion, safePath } from '@/lib/minecraft/pack';
 import { validateTarget } from '@/lib/minecraft/types';
 
 const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -14,6 +14,12 @@ describe('pack finalization', () => {
     expect(normalizeVersion('26.60')).toEqual([26, 60, 0]);
     expect(normalizeVersion('1.21.80.3')).toEqual([1, 21, 80]);
     expect(normalizeVersion('bad')).toEqual([1, 21, 0]);
+  });
+  it('accepts numeric Minecraft version inputs and rejects malformed targets', () => {
+    expect(isValidMinecraftVersion('1.26.60')).toBe(true);
+    expect(isValidMinecraftVersion('1.21.4.2')).toBe(true);
+    expect(isValidMinecraftVersion('latest')).toBe(false);
+    expect(isValidMinecraftVersion('1..60')).toBe(false);
   });
   it('page validator accepts the same formats the pack route accepts', () => {
     expect(() => validateTarget({ version: '26.60', channel: 'stable' })).not.toThrow();

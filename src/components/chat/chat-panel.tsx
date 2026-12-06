@@ -1,5 +1,6 @@
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type UIEvent } from 'react';
+import { ArrowDown } from 'lucide-react';
 import type { ChatMessage } from '@/lib/types';
 import { WelcomeScreen } from '@/components/chat/welcome-screen';
 import { MessageBubble } from '@/components/chat/message-bubble';
@@ -9,6 +10,7 @@ import { Logo } from '@/components/nova-logo';
 import { ModelPicker, useModels } from '@/components/chat/model-picker';
 import { authHeaders } from '@/lib/auth-client';
 import { AUTO_MODEL } from '@/lib/ai/registry';
+import { Button } from '@/components/ui/button';
 
 let idCounter = 0;
 const nextId = () => `m-${Date.now()}-${idCounter++}`;
@@ -20,24 +22,44 @@ interface ChatPanelProps {
 export function ChatPanel({ threadId }: ChatPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [activity, setActivity] = useState<string | null>(null);
+  const [showScrollToLatest, setShowScrollToLatest] = useState(false);
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const followLatestRef = useRef(true);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const scrollToLatest = useCallback((behavior: ScrollBehavior = 'smooth') => {
+    const element = scrollRef.current;
+    if (!element) return;
+    followLatestRef.current = true;
+    element.scrollTo({ top: element.scrollHeight, behavior });
+    setShowScrollToLatest(false);
+  }, []);
+
+  const handleScroll = useCallback((event: UIEvent<HTMLDivElement>) => {
+    const element = event.currentTarget;
+    const nearBottom = element.scrollHeight - element.clientHeight - element.scrollTop < 96;
+    followLatestRef.current = nearBottom;
+    setShowScrollToLatest(!nearBottom);
+  }, []);
 
   // Reset when switching threads.
   useEffect(() => {
     abortRef.current?.abort();
     setMessages([]);
     setIsStreaming(false);
+    setActivity(null);
+    followLatestRef.current = true;
+    setShowScrollToLatest(false);
     return () => { abortRef.current?.abort(); };
   }, [threadId]);
 
-  // Auto-scroll to bottom on new content.
+  // Follow streamed text only while the reader is already near the latest message.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isStreaming]);
+    if (followLatestRef.current) scrollToLatest('auto');
+  }, [messages, isStreaming, activity, scrollToLatest]);
 
-  const abortRef = useRef<AbortController | null>(null);
   const [model, setModel] = useState<string>(AUTO_MODEL);
   useEffect(() => { setModel(localStorage.getItem('nova:model') ?? AUTO_MODEL); }, []);
   const [modelNote, setModelNote] = useState<string | null>(null);
@@ -53,6 +75,9 @@ export function ChatPanel({ threadId }: ChatPanelProps) {
       const replyId = nextId();
       setMessages((prev) => [...prev, userMsg]);
       setIsStreaming(true);
+      setActivity(/\b(code|coding|program|programming|script|function|debug|bug|typescript|javascript|python|html|css|sql|java)\b/i.test(text) ? 'Working on code' : 'Thinking');
+      followLatestRef.current = true;
+      setShowScrollToLatest(false);
       setModelNote(null);
       const ctrl = new AbortController();
       abortRef.current = ctrl;
@@ -86,8 +111,9 @@ export function ChatPanel({ threadId }: ChatPanelProps) {
             if (!line.trim()) continue;
             const ev = JSON.parse(line) as { type: string; delta?: string; reply?: string; error?: string; label?: string; note?: string };
             if (ev.type === 'model') setModelNote(ev.note ?? `Answering with ${ev.label}`);
-            else if (ev.type === 'text') { acc += ev.delta ?? ''; setReply(acc); }
-            else if (ev.type === 'done') setReply(ev.reply ?? acc);
+            else if (ev.type === 'activity') setActivity(ev.label ?? 'Thinking');
+            else if (ev.type === 'text') { setActivity(null); acc += ev.delta ?? ''; setReply(acc); }
+            else if (ev.type === 'done') { setActivity(null); setReply(ev.reply ?? acc); }
             else if (ev.type === 'error') throw new Error(ev.error);
           }
         }
@@ -97,6 +123,7 @@ export function ChatPanel({ threadId }: ChatPanelProps) {
         setReply(acc ? `${acc}\n\n⚠️ ${message}` : `⚠️ ${message}`);
       } finally {
         if (abortRef.current === ctrl) {
+          setActivity(null);
           setIsStreaming(false);
           abortRef.current = null;
         }
@@ -107,6 +134,7 @@ export function ChatPanel({ threadId }: ChatPanelProps) {
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();
+    setActivity(null);
     setIsStreaming(false);
   }, []);
 
@@ -117,25 +145,40 @@ export function ChatPanel({ threadId }: ChatPanelProps) {
   const hasMessages = messages.length > 0;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Scrollable message area */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto">
-        {hasMessages ? (
-          <div className="mx-auto w-full max-w-3xl">
-            {messages.map((m) => (
-              <MessageBubble key={m.id} message={m} />
-            ))}
-            {isStreaming && !messages.some((m) => m.role === 'assistant' && m === messages[messages.length - 1]) && (
-              <div className="flex items-center gap-3 px-4 py-5 sm:px-6 animate-fade-in">
-                <Logo size="sm" withText={false} />
-                <LoadingDots className="ml-1" />
-                <span className="text-sm text-muted-foreground">Fixa is thinking…</span>
-              </div>
-            )}
-            <div ref={bottomRef} className="h-4" />
-          </div>
-        ) : (
-          <WelcomeScreen onPickPrompt={handlePickPrompt} />
+      <div className="relative min-h-0 flex-1">
+        <div ref={scrollRef} onScroll={handleScroll} className="h-full min-h-0 overflow-y-auto overscroll-contain touch-pan-y">
+          {hasMessages ? (
+            <div className="mx-auto w-full max-w-3xl">
+              {messages.map((m) => (
+                <MessageBubble key={m.id} message={m} />
+              ))}
+              {isStreaming && (
+                <div role="status" aria-live="polite" aria-atomic="true" className="flex items-center gap-3 px-4 py-5 sm:px-6 animate-fade-in">
+                  <Logo size="sm" withText={false} />
+                  <LoadingDots className="ml-1" />
+                  <span className="text-sm text-muted-foreground">{activity ?? 'Thinking'}</span>
+                </div>
+              )}
+              <div className="h-4" />
+            </div>
+          ) : (
+            <WelcomeScreen onPickPrompt={handlePickPrompt} />
+          )}
+        </div>
+        {showScrollToLatest && hasMessages && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            title="Scroll to latest"
+            aria-label="Scroll to latest message"
+            onClick={() => scrollToLatest()}
+            className="absolute bottom-3 right-4 z-10 rounded-full shadow-lg"
+          >
+            <ArrowDown className="h-4 w-4" />
+          </Button>
         )}
       </div>
 

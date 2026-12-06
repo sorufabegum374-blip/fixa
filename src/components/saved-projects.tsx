@@ -10,7 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { buildArchive } from '@/lib/minecraft/archive';
 import { archiveFileName, deleteProject, duplicateProject, listProjects, listVersions, loadVersion, renameProject, type ProjectVersion, type SavedProject } from '@/lib/minecraft/saved-projects';
 
-const KIND_LABEL: Record<string, string> = { resource: 'Resource pack', behavior: 'Behavior pack', addon: 'Add-on', shader: 'Shaders', script: 'Script API' };
+const KIND_LABEL: Record<string, string> = { resource: 'Resource pack', behavior: 'Behavior pack', addon: 'Add-on', shader: 'Shaders', script: 'Script API', java: 'Java shader pack' };
 export const savedProjectsKey = ['saved-projects'] as const;
 
 export async function downloadVersion(project: Pick<SavedProject, 'name' | 'kind'>, version: ProjectVersion) {
@@ -19,7 +19,7 @@ export async function downloadVersion(project: Pick<SavedProject, 'name' | 'kind
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = archiveFileName(project.name, project.kind, version.version); a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function useSignedIn() {

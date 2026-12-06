@@ -196,6 +196,7 @@ export async function chat(body: ChatBody, db: UserDb, retrievalContext?: string
           ...base,
           onText: (delta) => send({ type: "text", delta }),
           onModel: (m, note) => send({ type: "model", id: m.id, label: m.label, note }),
+          onActivity: (label) => send({ type: "activity", label }),
         });
         if (!text) send({ type: "error", error: "The AI returned an empty response. Please try again." });
         else send({ type: "done", reply: await saveMemoriesFrom(text, db) });

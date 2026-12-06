@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runChat } from "@/lib/ai/providers.server";
 
 const completion = () => new Response('data: {"choices":[{"delta":{"content":"51"}}]}\n\ndata: [DONE]\n\n');
-const options = () => ({ selected: "auto", messages: [{ role: "user", content: "17 * 3" }], onText: vi.fn(), onModel: vi.fn() });
+const options = () => ({ selected: "auto", messages: [{ role: "user", content: "17 * 3" }], onText: vi.fn(), onModel: vi.fn(), onActivity: vi.fn() });
+
+const webSearchCall = () => new Response([
+  `data: ${JSON.stringify({ choices: [{ delta: { tool_calls: [{ index: 0, id: "search-1", function: { name: "web_search", arguments: '{"query":"Minecraft update"}' } }] } }] })}`,
+  "data: [DONE]",
+  "",
+].join("\n"));
 
 beforeEach(() => {
   for (const key of ["GEMINI_API_KEY", "GROQ_API_KEY", "CEREBRAS_API_KEY", "OPENROUTER_API_KEY", "LOVABLE_API_KEY"]) vi.stubEnv(key, "");
@@ -58,5 +64,23 @@ describe("provider streams", () => {
     await expect(runChat({ ...options(), signal: controller.signal, selected: "groq:gpt-oss-120b" })).rejects.toThrow("Cancelled");
     expect(fetcher).toHaveBeenCalledOnce();
     expect(fetcher.mock.calls[0]?.[1].signal).toBe(controller.signal);
+  });
+
+  it("reports live web-search and thinking activity around a tool call", async () => {
+    vi.stubEnv("GROQ_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(webSearchCall()).mockResolvedValueOnce(completion()));
+    const onActivity = vi.fn();
+    const runTool = vi.fn(async () => ({ results: ["Minecraft update"] }));
+    const result = await runChat({
+      ...options(),
+      selected: "groq:gpt-oss-120b",
+      tools: [{ type: "function", function: { name: "web_search", description: "Search", parameters: { type: "object" } } }],
+      runTool,
+      onActivity,
+    });
+
+    expect(result.text).toBe("51");
+    expect(runTool).toHaveBeenCalledOnce();
+    expect(onActivity.mock.calls.map(([label]) => label)).toEqual(["Searching the web", "Thinking"]);
   });
 });

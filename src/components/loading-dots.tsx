@@ -6,12 +6,12 @@ interface LoadingDotsProps {
 
 export function LoadingDots({ className }: LoadingDotsProps) {
   return (
-    <div className={cn('flex items-center gap-1.5', className)} aria-label="Loading">
+    <div className={cn('flex items-center gap-1.5', className)} aria-hidden="true">
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="h-2 w-2 rounded-full bg-primary animate-glow-pulse"
-          style={{ animationDelay: `${i * 0.2}s` }}
+          className="h-1.5 w-1.5 rounded-full bg-primary animate-activity-dot motion-reduce:animate-none"
+          style={{ animationDelay: `${i * 0.14}s` }}
         />
       ))}
     </div>

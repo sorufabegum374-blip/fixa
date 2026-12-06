@@ -2,6 +2,10 @@
 export const DAILY_PACK_LIMIT = 20;
 export type PackFile = { path: string; content: string; encoding?: 'base64' };
 
+export function isValidMinecraftVersion(value: string) {
+  return /^\d{1,3}(?:\.\d{1,3}){0,3}$/.test(value.trim());
+}
+
 /** Accepts 1–4 numeric parts (e.g. "1.21", "1.21.80", "26.60.1") and returns [major, minor, patch]. */
 export function normalizeVersion(value: string | undefined, fallback: [number, number, number] = [1, 21, 0]): [number, number, number] {
   const v = (value ?? '').trim();

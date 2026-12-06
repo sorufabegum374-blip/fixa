@@ -105,5 +105,6 @@ describe('saved projects', () => {
     expect(copyName('X (copy)')).toBe('X (copy) 2');
     expect(archiveFileName('Nova Golem!', 'addon', 2)).toBe('Nova_Golem_v2.mcaddon');
     expect(archiveFileName('Sky', 'resource')).toBe('Sky.mcpack');
+    expect(archiveFileName('Golden Hour', 'java', 3)).toBe('Golden_Hour_v3.zip');
   });
 });

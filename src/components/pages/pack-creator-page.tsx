@@ -33,7 +33,7 @@ import { savedProjectsKey } from '@/components/saved-projects';
 import type { PackFile } from '@/lib/minecraft/pack';
 import { validatePack } from '@/lib/minecraft/validate';
 import { deepValidate } from '@/lib/minecraft/deep-validate';
-import { normalizeVersion } from '@/lib/minecraft/pack';
+import { isValidMinecraftVersion, normalizeVersion } from '@/lib/minecraft/pack';
 import { autoRepairPack } from '@/lib/minecraft/repair';
 import { runPipeline, type Progress, type StageCall } from '@/lib/minecraft/orchestrate';
 import { applyCredit } from '@/lib/minecraft/credit';
@@ -53,7 +53,7 @@ import { CurseForgeModal } from '@/components/minecraft/curseforge-modal';
 import { FileEditor } from '@/components/minecraft/file-editor';
 
 type Kind = 'resource' | 'behavior' | 'addon' | 'shader' | 'script' | 'java';
-type Pack = { name: string; description: string; files: PackFile[] };
+type Pack = { name: string; description: string; files: PackFile[]; kind: Kind; version: string; idea: string };
 
 const KINDS: { id: Kind; label: string; hint: string; icon: typeof Palette; example: string }[] = [
   { id: 'resource', label: 'Resource pack', hint: 'Textures, sounds, UI text', icon: Palette, example: 'Rename diamonds to "Crystals" and make the sky look warmer at sunset' },
@@ -92,7 +92,7 @@ export function PackCreatorPage() {
   // Static validation report
   const validationReport = useMemo(() => {
     if (!pack) return { errors: [], warnings: [] };
-    const base = validatePack(pack.files, normalizeVersion(version), kind), deep = deepValidate(pack.files, kind);
+    const base = validatePack(pack.files, normalizeVersion(pack.version), pack.kind), deep = deepValidate(pack.files, pack.kind);
     return { errors: [...base.errors, ...deep.errors], warnings: [...base.warnings, ...deep.warnings] };
   }, [pack, version, kind]);
 
@@ -109,6 +109,10 @@ export function PackCreatorPage() {
   async function generate(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
+    if (!isValidMinecraftVersion(version)) {
+      setError('Enter a Minecraft version using numbers, such as 1.26.60.');
+      return;
+    }
     setBusy(true);
     setError('');
     setPack(null);
@@ -129,9 +133,11 @@ export function PackCreatorPage() {
         if (!res.ok) throw Object.assign(new Error(data.error || 'Pack generation failed.'), { status: res.status });
         return data;
       };
-      const learned = kb.buildFor(kind, idea); // reference notes from imported packs (empty when none are relevant)
-      const data = await runPipeline({ kind, idea, version, model: packModelId, knowledge: learned.text || undefined, call, onProgress: setProgress });
-      setPack(data.pack);
+      const packIdea = idea.trim();
+      const packVersion = version.trim();
+      const learned = kb.buildFor(kind, packIdea); // reference notes from imported packs (empty when none are relevant)
+      const data = await runPipeline({ kind, idea: packIdea, version: packVersion, model: packModelId, knowledge: learned.text || undefined, call, onProgress: setProgress });
+      setPack({ ...data.pack, kind, version: packVersion, idea: packIdea });
       setOpenFile(data.pack.files[0]?.path ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Pack generation failed.');
@@ -143,7 +149,7 @@ export function PackCreatorPage() {
 
   function handleAutoRepair() {
     if (!pack) return;
-    const result = autoRepairPack(pack.files, version, kind);
+    const result = autoRepairPack(pack.files, pack.version, pack.kind);
     setPack({ ...pack, files: result.repairedFiles });
     toast.success(`Repaired ${result.fixedIssues.length} issue(s)`);
   }
@@ -159,13 +165,13 @@ export function PackCreatorPage() {
     if (!pack || saving) return;
     setSaving(true);
     try {
-      const snap = { name: pack.name, description: pack.description, kind, files: pack.files };
+      const snap = { name: pack.name, description: pack.description, kind: pack.kind, files: pack.files };
       if (asNewVersion && saved) {
-        const v = await saveNewVersion(supabase, saved, snap, version, idea.slice(0, 200));
+        const v = await saveNewVersion(supabase, saved, snap, pack.version, pack.idea.slice(0, 200));
         setSaved({ ...saved, latest_version: v.version });
         toast.success(`Saved as version ${v.version}`);
       } else {
-        const p = await saveNewProject(supabase, snap, version, idea.slice(0, 200));
+        const p = await saveNewProject(supabase, snap, pack.version, pack.idea.slice(0, 200));
         setSaved(p);
         toast.success(`Saved "${p.name}" to your projects`);
       }
@@ -180,14 +186,14 @@ export function PackCreatorPage() {
   async function download() {
     if (!pack) return;
     // The credit is re-applied here, so removing it in the editor does not stick.
-    const blob = await buildArchive(applyCredit(pack.files, { kind, name: pack.name }), kind === 'addon');
-    const ext = kind === 'java' ? 'zip' : kind === 'addon' ? 'mcaddon' : 'mcpack';
+    const blob = await buildArchive(applyCredit(pack.files, { kind: pack.kind, name: pack.name }), pack.kind === 'addon');
+    const ext = pack.kind === 'java' ? 'zip' : pack.kind === 'addon' ? 'mcaddon' : 'mcpack';
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${pack.name.replace(/[^\w-]+/g, '_') || 'nova_pack'}.${ext}`;
+    a.download = `${pack.name.replace(/[^\w-]+/g, '_') || 'fixa_pack'}.${ext}`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   const currentFileObj = pack?.files.find((f) => f.path === openFile);
@@ -255,7 +261,7 @@ export function PackCreatorPage() {
               value={idea}
               onChange={(e) => setIdea(e.target.value)}
               rows={4}
-              placeholder={KINDS.find((k) => k.id === kind)!.example}
+              placeholder={KINDS.find((k) => k.id === kind)?.example ?? 'Describe your Minecraft pack idea'}
               aria-label="Pack idea"
             />
 
@@ -269,6 +275,9 @@ export function PackCreatorPage() {
                   onChange={(e) => setVersion(e.target.value)}
                   className="w-40"
                   placeholder={kind === 'java' ? '1.21.4' : '1.26.60'}
+                  inputMode="decimal"
+                  pattern="[0-9]{1,3}([.][0-9]{1,3}){0,3}"
+                  aria-invalid={Boolean(version) && !isValidMinecraftVersion(version)}
                 />
               </label>
 
@@ -324,6 +333,9 @@ export function PackCreatorPage() {
                   <div>
                     <h2 className="text-lg font-medium">{pack.name}</h2>
                     <p className="text-sm text-muted-foreground">{pack.description}</p>
+                    <Badge variant="outline" className="mt-2 text-xs">
+                      {KINDS.find((k) => k.id === pack.kind)?.label ?? 'Minecraft pack'} · {pack.version}
+                    </Badge>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
@@ -483,9 +495,9 @@ export function PackCreatorPage() {
                 onOpenChange={setShowCurseForgeModal}
                 packName={pack.name}
                 packDescription={pack.description}
-                version={version}
+                version={pack.version}
                 files={pack.files}
-                isAddon={kind === 'addon'}
+                isAddon={pack.kind === 'addon'}
               />
 
               <FileEditor

@@ -18,6 +18,16 @@ export function configuredProviders(): Set<ProviderId> {
 type Msg = Record<string, unknown>;
 type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
 
+function toolActivity(name: string) {
+  switch (name) {
+    case "web_search": return "Searching the web";
+    case "weather": return "Checking the weather";
+    case "minecraft_server": return "Checking Minecraft server status";
+    case "wikipedia": return "Looking up reference information";
+    default: return "Looking up current information";
+  }
+}
+
 // Models that just hit a quota/outage are skipped for a while so fallback
 // doesn't waste requests re-hitting them (per worker instance).
 const cooldownUntil = new Map<string, number>();
@@ -172,6 +182,7 @@ export interface RunOptions {
   runTool?: (name: string, args: string) => Promise<unknown>;
   onText: (t: string) => void;
   onModel: (m: ModelInfo, note?: string) => void;
+  onActivity?: ((label: string) => void) | undefined;
   signal?: AbortSignal;
   /** The user's own keys from API Slots; override server secrets for that provider. */
   userKeys?: UserKeys;
@@ -198,7 +209,9 @@ export async function runChat(o: RunOptions): Promise<{ text: string; model: Mod
         if (!calls.length || !o.runTool) return { text, model: m };
         convo.push({ role: "assistant", content: text || null, tool_calls: calls });
         for (const c of calls) {
+          o.onActivity?.(toolActivity(c.function.name));
           const out = await o.runTool(c.function.name, c.function.arguments).catch((e) => ({ error: e instanceof Error ? e.message : "Lookup failed" }));
+          o.onActivity?.("Thinking");
           convo.push({ role: "tool", tool_call_id: c.id, content: JSON.stringify(out).slice(0, 6000) });
         }
       }
