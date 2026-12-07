@@ -389,7 +389,7 @@ export function PackCreatorPage() {
                     </Button>
 
                     <Button size="sm" onClick={download} className="gap-1.5 nova-gradient">
-                      <Download className="h-4 w-4" /> Download .{kind === 'java' ? 'zip' : kind === 'addon' ? 'mcaddon' : 'mcpack'}
+                      <Download className="h-4 w-4" /> Download .{pack.kind === 'java' ? 'zip' : pack.kind === 'addon' ? 'mcaddon' : 'mcpack'}
                     </Button>
                   </div>
                 </div>
