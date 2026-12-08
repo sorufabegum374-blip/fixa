@@ -56,6 +56,6 @@
 - [x] Added Mistral/DeepSeek/Grok/Together chat, Stability images, and a key Test button on API Slots
 
 # Pack creator and chat usability fixes
-- [ ] Audit and fix confirmed Minecraft pack creator workflow bugs.
-- [ ] Add animated, accurate chat activity indicators and restore reliable touch scrolling during streaming.
-- [ ] Verify focused and full tests plus the signed-in chat/pack creator flows.
+- [x] Audit and fix confirmed Minecraft pack creator workflow bugs.
+- [x] Add animated, accurate chat activity indicators and restore reliable touch scrolling during streaming.
+- [x] Verify focused and full tests plus the signed-in chat/pack creator flows.
